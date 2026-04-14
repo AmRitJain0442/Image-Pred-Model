@@ -1,0 +1,1903 @@
+Received 28 August 2024, accepted 19 September 2024, date of publication 30 September 2024, date of current version 19 December 2024.
+Digital Object Identifier 10.1109/ACCESS.2024.3470122
+
+
+
+
+Image Data Augmentation Approaches: A
+Comprehensive Survey and Future Directions
+TEERATH KUMAR 1 , ROB BRENNAN 2 , (Senior Member, IEEE),
+ALESSANDRA MILEO 3 , AND MALIKA BENDECHACHE 4
+1 CRT-AI and ADAPT Research Centre, School of Computing, Dublin City University, Dublin 9, D09 V209 Ireland
+2 ADAPT Research Centre, School of Computer Science, University College Dublin, Dublin 4, D04 V1W8 Ireland
+3 INSIGHT and I-Form Research Centre, School of Computing, Dublin City University, Dublin 9, D09 V209 Ireland
+4 ADAPT and Lero Research Centre, School of Computer Science, University of Galway, Galway, H91 TK33 Ireland
+
+Corresponding author: Teerath Kumar (teerath.menghwar2@mail.dcu.ie)
+This work was supported by the Science Foundation Ireland through the Science foundation of Ireland (SFI) Centre for Research Training
+in Artificial intelligence under Grant 18/CRT/6223, through the Insight SFI Research Centre for Data Analytics under Grant
+SFI/12/RC/2289/P_2, through the Lero SFI Centre for Software under Grant 13/RC/2094/P_2, and through the ADAPT SFI Research
+Centre for AI-Driven Digital Content Technology under Grant 13/RC/2106/P_2.
+
+
+
+
+  ABSTRACT Deep learning algorithms have exhibited impressive performance across various computer
+  vision tasks; however, the challenge of overfitting persists, especially when dealing with limited labeled data.
+  This survey explores the mitigation of the overfitting issue through a comprehensive examination of image
+  data augmentation techniques, which aim to enhance dataset size and diversity by introducing varied samples.
+  The survey exclusively focuses on these techniques, presenting an insightful overview and introducing a
+  novel taxonomy. The discussion encompasses the strengths and limitations of these techniques. Additionally,
+  the paper provides extensive results evaluating the impact of these techniques on prevalent computer vision
+  tasks: image classification, object detection, and semantic segmentation. The survey concludes with an
+  examination of challenges, limitations, and potential future research directions.
+
+
+  INDEX TERMS Computer vision, data augmentation, deep learning, image classification, object detection,
+  segmentation.
+
+
+
+I. INTRODUCTION                                                                               edges and lines, while deeper layers discern more structured
+The proliferation of deep learning models has propelled                                       and complex features. In recent years, Vision Transformers
+significant advancements in computer vision (CV) tasks,                                       (ViTs) have also become a mainstream backbone network
+encompassing domains such as image classification [1],                                        for CV tasks. ViTs leverage self-attention mechanisms,
+[2], [3], [4], object detection [5], [6], and image segmen-                                   which enable the model to capture long-range dependencies
+tation [7], [8], [9], [10]. The effectiveness of these models                                 within images, providing an alternative to CNN-based
+can be attributed to well-designed deep neural network                                        approaches [30].
+architectures, substantial computational resources, and the                                      Despite their success, deep neural networks are inher-
+widespread availability of data [11]. Among a wide range                                      ently data-intensive and susceptible to the challenge of
+of neural networks, Convolutional Neural Networks (CNNs)                                      overfitting [12]. Overfitting arises when a model excels on
+have demonstrated unparalleled performance in CV tasks.                                       training data but falters on test data (i.e., unseen data).
+Operating by applying the convolution operation with the                                      This issue is exacerbated when task-specific datasets are
+input image and kernel, CNNs learn various features of an                                     limited, a scenario often dictated by privacy concerns or
+image. The initial layers focus on low-level features, such as                                the resource-intensive nature of human labeling [11], [13].
+                                                                                              Even with extensive datasets like ImageNet [14], overfitting
+   The associate editor coordinating the review of this manuscript and                        persists as the standard training process tends to overlook less
+approving it for publication was Jenny Mahoney.                                               crucial features necessary for generalization [15]. Moreover,
+
+                                  2024 The Authors. This work is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 License.
+187536                                               For more information, see https://creativecommons.org/licenses/by-nc-nd/4.0/                         VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+the accuracy of differnt models is threatened by adversarial                   reviews state-of-the-art techniques. Importantly, none of
+attacks [16], [17], [18], [19], [22], [23], where imperceptible                these surveys demonstrate the effect of data augmentation for
+perturbations in the input image can mislead the network,                      ViTs; Most importantly, not a single of these surveys show
+causing it to misinterpret critical features.                                  what the effect of data augmentation is to the ViTs, while we
+   To tackle these challenges, data augmentation has                           also offer results about the effect of certain data augmentation
+emerged as a widely adopted strategy, not only in                              methods for both CNNs and ViTs.
+CV tasks but also in diverse data domains, including                              We exclude Generative Adversarial Networks (GANs) for
+audio [20], [21]. Ko et al. [21] discuss audio augmentation                    data augmentation as it is a broad topic that encompasses
+techniques for improving speech recognition systems, while                     various techniques and applications. However, it is important
+Nanni et al. [20] present data augmentation approaches for                     to recognize their vital role in this area. GANs and Variational
+enhancing animal audio classification. Similarly, in the                       Autoencoders (VAEs) are potential supplements to increase
+text domain, data augmentation plays a crucial role [24],                      data diversity by generating synthetic data for model general-
+[25], [26], [27], [28]. Feng et al. [24] introduce Genaug,                     ization. Augmentation methods using GANs provide higher
+a data augmentation method for fine-tuning text generators,                    quality and diverse image representations, which are useful
+and Liu et al. [25] conduct a survey on various text data                      for training robust CNNs [37], [38]. Additionally, VAEs offer
+augmentation techniques. Additionally, Shorten et al. [26]                     a probabilistic model for generating new data samples by
+provide insights into text data augmentation for deep                          learning the latent representation of the given data. They
+learning, and Bayer et al. [27] discuss data augmentation                      are particularly valuable in scenarios with missing labeled
+techniques specifically for text classification tasks. Lastly,                 information. But, in this survey, we cover state-of-the-art
+Feng et al. [28] offer a comprehensive survey of data                          diffusion-based data augmentation techniques, which is one
+augmentation approaches for natural language processing                        type of generative technique. Diffusion-based methods offer
+(NLP). Another aspect of data augmentation, point cloud                        a different approach to generating synthetic data and have
+augmentation techniques [29] have gained attention in                          shown promising results in enhancing model generalization.
+computer vision tasks such as 3D object recognition and                        Readers interested in exploring the use of GAN-based
+reconstruction, contributing to the enhancement of model                       data augmentation further may refer to Su et al. [37] and
+robustness and performance.                                                    Yue et al. [38] for up-to-date reviews on this research area.
+   In this study, we review the recent works for the challenges                   Our contributions and their associated benefits are outlined
+mitigation of limited data and overfitting by employing image                  as follows:
+data augmentation for both CNN and ViT. By presenting                             • We present a comprehensive taxonomy of image data
+the model with diverse views of an image, this technique                             augmentation.
+enhances model generalization and facilitates the extraction                      • An extensive survey of state-of-the-art data augmenta-
+of more information from the original dataset. Additionally,                        tion techniques, including visual examples, is provided,
+in the context of labeling, augmenting samples preserves the                        streamlining researchers’ exploration within the field.
+original label and extends it to the augmented samples.                           • We collect and compare the performance of state-of-the-
+   Several researchers have worked on review of data                                art data augmentation techniques across major computer
+augmentation. For instance, Wang et al. [32] explored and                           vision tasks, aiding in informed decision-making for
+compared traditional data augmentation techniques [31],                             researchers.
+which include foundational techniques such as rotation,                           • Additionally, we highlight challenges and identify future
+flipping, scaling, and cropping, widely used in various                             research directions, fostering interest and advancements
+computer vision tasks. However, their focus was limited to                          in the research community.
+image classification. In a separate study, Wang et al. [32]
+reviewed data augmentation approaches in the context of                           The rest of the work is organized as follows: first,
+face recognition. Khosla et al. [33] briefly discussed warping                 we provide an in-depth discussion of the taxonomy and
+and oversampling-based data augmentation without pro-                          background of each method in our proposed taxonomy in
+viding a comprehensive taxonomy or thorough evaluation.                        Section II. Next, we present the results of our experiments on
+Shorten et al. [11] presented a detailed survey on image data                  the impact of data augmentation on three popular computer
+augmentation but limited the scope to image classification                     vision tasks in Section III. In Section IV, we discuss the
+tasks and lacked the inclusion of the latest state-of-the-art                  current trends in data augmentation and highlight potential
+(SOTA) augmentation methods. Recently, Yang et al. [34]                        gaps in the existing research. Finally, we summarize our
+conducted a survey on data augmentation in computer vision                     findings and draw conclusions in Section V.
+tasks, covering only a few augmentation methods. Another
+study by Xu et al. [35] proposed a novel taxonomy but did                      II. TAXONOMY AND BACKGROUND
+not evaluate the discussed techniques. Additionally, a recent                  Before delving into the taxonomy of image data augmenta-
+survey [36] briefly discussed current data augmentation,                       tion techniques, it is essential to first define what constitutes
+compiled results for classification tasks only. Our paper                      ‘‘image data’’ within the context of this paper. Image data
+presents an expanded taxonomy for data augmentation and                        typically consists of three channels: Red (R), Green (G), and
+
+VOLUME 12, 2024                                                                                                                          187537
+                                     T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+         FIGURE 1. Image data augmentation taxonomy. Note: Due to space constraints, not all image data
+         augmentation techniques are included in this taxonomy. However, all relevant and remaining image
+         data augmentation approaches are discussed in the text, including additional sub-types of
+         categories.
+
+
+
+
+187538                                                                                                                 VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+Blue (B), and is represented with dimensions of Height (H) x                   diverse transformations. The utilization of geometric data
+Width (W) x Channels (C).                                                      augmentation has become a critical component in the
+   In alignment with the importance of data augmentation                       development of robust computer vision algorithms. Each of
+in enhancing model performance, this section presents a                        the geometric data augmentation approaches is discussed
+novel taxonomy of data augmentation techniques aimed at                        below:
+providing a structured framework for understanding and                          (a) Rotation: Rotation data augmentation involves rotating
+categorizing the diverse methodologies employed in the field.                       an image by a specified angle within the range of 0 to
+Some of the data augmentation techniques are not included in                        360 degrees, as shown in Fig. 2. The precise degree
+taxonomy Fig. 1, due to space constraint, like Multi-images                         of rotation is a hyperparameter that requires careful
+mixing: FMix, MixMo, StyleMix, RandomMix etc. But each                              consideration based on the nature and characteristics
+of data augmentation is explained in the next subsections.                          of the dataset. For instance, in the MNIST [40]
+Inspired by previous article classifications and motivated by                       dataset, rotating all digits by 180 degrees, right-rotation
+the need for clarity and organization, our taxonomy delineates                      of 6 results into a 9, would not be a meaningful
+data augmentation into two primary branches: basic image                            transformation. Therefore, a thorough understanding of
+data augmentation and advanced image data augmentation.                             the dataset is necessary to determine the optimal degree
+This classification scheme draws upon insights from seminal                         of rotation and achieve the best results.
+works such as Shorten and Khoshgoftaar’s survey on Image
+Data Augmentation [11], Zhu et al.’s [29] examination
+of advancements in Point Cloud Data Augmentation, and
+Garcea et al.’s [39] systematic literature review on Data
+Augmentation for Medical Imaging. By leveraging these
+insights, our taxonomy not only establishes a foundation
+for discussion but also fosters coherence and understanding
+across various augmentation techniques.
+   Basic image data augmentation encompasses fundamental
+                                                                               FIGURE 2. Rotation.
+techniques for image data augmentation, while the advanced
+image data augmentation encompasses more complex tech-
+niques. The specifics of each image data augmentation                           (b) Translation: It involves shifting an image in any
+method are thoroughly discussed in subsequent sections.                             of the upward, downward, right, or left directions,
+                                                                                    as illustrated in Fig. 3, in order to provide a more diverse
+A. BASIC IMAGE DATA AUGMENTATION                                                    representation of the data. The magnitude of this type
+This section describes basic image data augmentation and                            of augmentation must be selected with caution, as an
+their classification as shown in Fig. 1. They are classified as                     excessive shift can result in a substantial change in
+below:                                                                              the appearance of the image. For example, translating
+                                                                                    a digit 8 to the left by half the width of the image
+   • Image Manipulation
+                                                                                    could result in an augmented image that resembles the
+      – Geometric Manipulation                                                      digit 3. Hence, it is imperative to consider the nature
+      – Non-Geometric Manipulation                                                  of the dataset when determining the magnitude of the
+   • Image Erasing                                                                  translation augmentation to ensure its efficacy. T
+      – Erasing
+
+1) IMAGE MANIPULATION
+Image manipulation refers to the changes made in an image
+with respect to its position or color. Positional manipulation
+is made by adjusting the position of the pixels while color
+manipulations are made by altering the pixel values of the
+image. Image manipulation is further divided into two main
+categories. Each of them is discussed below:
+   Geometric Data Augmentation: It encompasses modi-
+fications to the geometric attributes of an image, including                   FIGURE 3. Translation.
+its position, orientation, and aspect ratio. This technique
+involves transforming the arrangement of pixels within an                       (c) Shearing: It involves shifting one part of an image in
+image through a variety of techniques such as rotation,                             one direction, while the other part in opposite direction
+translation, shearing, and flipping. These methods are widely                       , as shown in Fig. 4. This technique can provide a new
+used in the domain of computer vision to diversify the                              and diverse perspective on the data, thereby improving
+training data and improve the resilience of models to                               the robustness of a model. However, excessive shearing
+
+VOLUME 12, 2024                                                                                                                          187539
+                                                 T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+     can cause significant deformation of the image, making             color space manipulation. These techniques can help improve
+     it difficult for the model to accurately recognize the             the generalization performance of a model by exposing
+     objects within it. It is therefore important to consider the       it to a wider variety of image variations during training.
+     amount of shearing applied to the data carefully in order          However, it is important to consider the trade-off between
+     to avoid over-augmenting the images and introducing                augmenting the data and preserving the integrity of the
+     unwanted noise. In this way, shearing can be a powerful            underlying information in the image. The following section
+     tool for enhancing the generalization ability of computer          outlines several classical non-geometric data augmentation
+     vision models, while avoiding the potential drawbacks              approaches.
+     of over-augmentation. For example, applying excessive               (a) Cropping and resizing: It is a common pre-processing
+     shearing on cat image during data augmentation may                      data augmentation technique that can be applied ran-
+     result in a distorted, stretched appearance, hindering the              domly or to the center of the image, as demonstrated in
+     ability of a model to correctly classify the image as a                 Fig. 6. This technique involves trimming the image and
+     cat. It is crucial to find a balance between the amount                 then resizing it back to its original size, preserving the
+     of shearing applied and the desired level of diversity,                 original label of the image. However, caution must be
+     as excessive shearing can introduce significant noise.                  exercised when using cropping as a data augmentation
+                                                                             method, as it may result in misleading information for
+                                                                             the model, such as cropping the upper or lower part of
+                                                                             the digit 8 and making it appear as the digit 0.
+
+
+
+
+FIGURE 4. Shearing.
+
+
+(d) Flipping: It is a type of image data augmentation                   FIGURE 6. Cropping and resizing.
+    technique that involves flipping an image either horizon-
+    tally or vertically, as shown in Fig. 5. The efficacy of             (b) Noise Injection: It is a data augmentation technique
+    this method has been demonstrated on various widely-                     that has been demonstrated to enhance the robustness
+    used datasets, including CIFAR10 and CIFAR100 [91].                      of neural networks in learning features and defending
+    However, care must be taken when applying this                           against adversarial attacks. As shown in Fig. 7 and
+    technique, as the outcome may depend on the nature                       demonstrated in the survey of nine datasets from the UCI
+    of the dataset. For instance, the horizontal flipping                    repository [11], the use of noise injection has resulted in
+    of the digit 2 in the Urdu digits dataset [162] may                      impressive performance improvements.
+    result in the appearance of the digit ‘‘6’’. As such, the
+    choice of flipping must be made carefully to ensure that
+    the desired level of augmentation is achieved without
+    introducing significant noise into the data.
+
+
+
+
+                                                                        FIGURE 7. Noise injection.
+
+
+                                                                         (c) Color Space: By altering the values of each channel
+                                                                             separately, this technique can prevent a model from
+                                                                             becoming biased towards specific lighting conditions.
+FIGURE 5. Flipping.                                                          The most straightforward approach to perform color
+                                                                             space augmentation involves replacing a single channel
+Non-Geometric Data Augmentation: This category focuses                       within the image with a randomly generated channel
+on modifications to the visual characteristics of an image,                  of the same size, or with a channel filled with
+as opposed to its geometric shape. This includes techniques                  either 0 or 255, as shown in Fig. 8. The utilization
+such as noise injection, flipping, cropping, resizing, and                   of color space manipulation is commonly observed
+
+187540                                                                                                                             VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+      in photo editing applications, where it is used to
+      adjust the brightness or darkness of the image [11].
+      However, one potential downside is that it can introduce
+      unrealistic color variations, which may confuse the
+      model and reduce its ability to generalize to real-
+      world images, such as incorrectly altering the colors
+      of specific objects (e.g., flags) that have distinct color
+      patterns [11].
+                                                                               FIGURE 10. Kernel filter.
+
+
+
+                                                                               2) IMAGE ERASING
+                                                                               Image erasing sub-category involves the process of removing
+                                                                               specific parts of an image and replacing them with 0, 255,
+                                                                               or the mean of the entire dataset. It can affect the overall
+                                                                               appearance and content of the image without necessarily
+                                                                               altering its geometric or visual characteristics uniformly
+FIGURE 8. Color space.
+                                                                               (non-geometric). That is why, Image erasing is classified into
+                                                                               separate category. This type of data augmentation includes
+ (d) Jitter: This technique involves randomly altering the                     various methods such as cutout, random erasing, hide-and-
+     brightness, contrast, saturation, and hue of an image.                    seek, and grid mask, each with their unique implementation
+     The four hyperparameters, i.e., brightness, contrast,                     and purpose.
+     saturation, and hue, can be adjusted by specifying                         (a) Cutout: The Cutout data augmentation method involves
+     their minimum and maximum range, as demonstrated                                the random removal of a sub-region within an image,
+     in Fig. 9. However, it is important to carefully select                         which is then filled with a constant value such as 0 or
+     these ranges as improper adjustments can negatively                             255, during the training phase. This approach has been
+     impact the image’s content. For example, increasing                             shown to result in improved performance on widely
+     the brightness of X-Ray images used for lung disease                            used datasets [41]. An illustration of the Cutout data
+     detection can result in the whitening and blending of                           augmentation process is provided in Fig. 23.
+     the lungs in the X-Ray, hindering the diagnosis of the                     (b) Random erasing (RE): RE [42] randomly erases the
+     disease [11].                                                                   sub-region in the image similar to cutout. But the main
+                                                                                     difference is, it randomly determines whether to mask
+                                                                                     out region or not and also determines the aspect ratio
+                                                                                     and size of the masked region. RE demonstration for
+                                                                                     different tasks is shown in Fig. 11.
+
+
+
+
+FIGURE 9. Jitter.
+
+
+ (e) Kernel Filter: It is a form of data augmentation that
+     enhances or softens the image. This is achieved by
+     applying a window, with a specified size of n x n,
+     containing a Gaussian-blur or an edge filter to the
+     image. The Gaussian-blur filter serves to soften the
+     image, while the edge filter sharpens its edges either
+     horizontally or vertically, as demonstrated in Fig. 10.
+     While this technique can be beneficial, it also has
+     potential downsides. For example, excessive blur can
+     remove distinguishing details from the image, making it                   FIGURE 11. Random erasing examples [42].
+     difficult for the model to accurately identify important
+     features. Additionally, over-sharpening can introduce                      (c) Hide-and-Seek: The process of hide-and-seek data
+     noise and artifacts, which might lead to incorrect                             augmentation [43] involves dividing an image into
+     interpretations by the model.                                                  uniform squares of random size and then randomly
+
+VOLUME 12, 2024                                                                                                                       187541
+                                               T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+                                                                           forcing the model to recognize objects from incomplete
+                                                                           information. For example, in autonomous driving,
+                                                                           it helps the model identify partially obscured pedestrians
+                                                                           or vehicles. However, this technique may negatively
+                                                                           impact performance in fine-grained classification tasks
+                                                                           or sensitive applications like medical diagnosis, where
+                                                                           masking parts of the image could lead to the loss of
+                                                                           crucial details necessary for accurate analysis.
+                                                                       (d) GridMask Data (GM) Augmentation GM data aug-
+                                                                           mentation technique [44] aims to tackle the chal-
+                                                                           lenges associated with randomly removing regions from
+                                                                           images. This process, which can completely erase
+                                                                           objects or strip away context information, requires a
+                                                                           trade-off between the two. To resolve this, GridMask
+                                                                           creates a uniform masking pattern and applies it to
+FIGURE 12. Hide-and-Seek augmentation [43].                                images as demonstrated in Fig. 13.
+
+                                                                      B. ADVANCED IMAGE DATA AUGMENTATION
+                                                                      The wide range of innovative methods for augmenting image
+                                                                      data, such as mixing images in novel ways, have been devel-
+                                                                      oped using reinforcement learning, feature-based augmen-
+                                                                      tation, and style-based augmentation. To better understand
+                                                                      these advancements, advanced data augmentation techniques
+                                                                      have been classified into different major categories. These
+                                                                      categories provide a useful framework for surveying the
+                                                                      current state of the field and identifying areas for further
+                                                                      research and development.
+
+                                                                      1) IMAGE MIXING
+FIGURE 13. GridMask augmentation [44].
+                                                                      This technique involves blending one or more images,
+                                                                      including the same image, resulting in improved deep
+                                                                      neural network model accuracy. We categorize image
+                                                                      mixing data augmentation into two sub-categories: single
+                                                                      image mixing and multi-images mixing. We compare the
+                                                                      effectiveness of these sub-categories on benchmark datasets
+                                                                      (such as CIFAR10, CIFAR100, ImageNet etc), as shown in
+                                                                      Table 3, 4, 9, 10 and 11.
+                                                                         Single Image Mixing Data Augmentation: A single-
+                                                                      image mixing technique uses only one image and mixes
+                                                                      a single image from different mixing points of view.
+                                                                      Recently, there has been a lot of work done on single-image
+                                                                      augmentation, such as LocalAugment, SelfAugmentation,
+                                                                      SalfMix, and many more. The description of each SOTA
+FIGURE 14. Local rotation image [45].                                 single image mixing data augmentation has been discussed
+                                                                      below.
+                                                                       (a) Local Augment: Kim et al. [45] proposed a technique
+     removing a specified number of these squares. This                    called LocalAugment, which involves dividing an image
+     technique aims to force neural networks to learn relevant             into smaller patches and applying different types of
+     features by hiding important information. On every                    data augmentation to each patch. Local Augment
+     epoch, different augmented image is passed to the                     involves randomly modifying individual patches of an
+     neural network during the training process as depicted in             image, whereas global augment pertains to altering the
+     Fig. 12. It is important to note that while this technique            entire image. Both types of augmentations are visually
+     has been found to be particularly effective in scenarios              demonstrated in Fig. 14. The purpose of this technique is
+     such as object detection and image classification,                    to increase diversity in local features, which could help
+     where it enhances model robustness to occlusions by                   reduce bias and improve generalization performance of
+
+187542                                                                                                                           VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+      neural networks. While this approach does not preserve
+      the global structure of an image, it provides a rich set of
+      local features that can benefit neural network training.
+      Fig.14 and Fig.15 provide visual representations of the
+      LocalAugment technique.
+
+
+
+
+                                                                               FIGURE 18. Conceptual comparison between SalfMix method and other
+                                                                               single image-based data augmentation methods, the example is taken
+                                                                               from [47].
+
+
+
+
+FIGURE 15. LocalAugment, example is taken from [45].
+
+
+
+
+                                                                               FIGURE 19. This image shows the example of KeepAugment with other
+                                                                               augmentation methods, courtesy [48].
+
+
+
+FIGURE 16. This image shows an example of reduced images that are
+called thumbnails. After reducing the image to a certain size of 112×112             it proposes SalfMix, the first salient part of the image
+or 56×56 [50].                                                                       is found to decide which part should be removed and
+                                                                                     which portion should be duplicated. Most salient regions
+                                                                                     are cropped and placed into non-salient regions. This
+                                                                                     process is defined and compared with other techniques
+                                                                                     in Fig. 18.
+                                                                                (d) KeepAugment KeepAugment [48] is introduced to pre-
+                                                                                     vent distribution shift which degrades the performance
+                                                                                     of neural networks. The idea of KeepAugment is to
+                                                                                     increase fidelity by preserving the salient features of the
+                                                                                     image and augmenting the non-salient region. Preserved
+                                                                                     features help to increase diversity without shifting the
+                                                                                     distribution. KeepAugment is demonstrated in Fig. 19.
+                                                                                (e) You Only Cut Once: You Only Cut Once (YOCO) [49]
+FIGURE 17. Self augmentation [46].                                                   is introduced with the aim of recognizing objects
+                                                                                     from partial information and improving the diversity
+ (b) Self-Augmentation: Self-Augmentation [46] crops ran-                            of augmentation that encourage neural networks to
+     dom region of an image and pastes randomly in                                   perform better. YOCO makes two pieces of image and
+     the image, improving the generalization capability in                           augmentation is applied on each piece, then each piece is
+     few-shot learning. Moreover, the self-augmentation                              concatenated for an image and YOCO shows impressive
+     combines regional dropout and knowledge distillation -                          performance and compared with SOTA augmentation
+     knowledge from the trained large network is transferred                         methods, sometimes it outperforms them. It is easy to
+     to a small network. This augmentation process is                                implement, has no parameters, and is easy to use. The
+     demonstrated in the Fig. 17.                                                    YOCO augmentation process is shown in Fig. 20.
+ (c) SalfMix: A work by Choi et al. [47] focuses on whether                      (f) Cut-Thumbnail: Cut-Thumbnail [50] is a novel data
+     it is possible to generalize neural networks based on                           augmentation, that resizes the image to a certain small
+     single-image mixed augmentation. For that purpose,                              size and then randomly replaces the random region of
+
+VOLUME 12, 2024                                                                                                                            187543
+                                                       T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+FIGURE 20. YOCO augmentation, image is taken from [49].
+
+
+
+
+                                                                              FIGURE 24. Problem in cutout solved by SaliencyMix, image is taken
+                                                                              from [53].
+
+
+
+
+FIGURE 21. Cut-Thumbnail [50].
+
+
+
+
+                                                                              FIGURE 25. SaliencyMix data augmentation procedure, courtesy [53].
+
+
+
+
+FIGURE 22. Illustration of smart data augmentation, courtesy [50].
+
+
+
+
+                                                                              FIGURE 26. RSMDA demonstration. Image is taken from [54].
+FIGURE 23. Overview of the Mixup, Cutout, and CutMix [15].
+
+
+
+                                                                               (a) Smart Augmentation: Smart data augmentation [51]
+      the image with the resized image, aiming to alleviate                        starts by learning data augmentation using generative
+      the shape bias of the network. The advantage of Cut-                         network for the target network in a way to minimize the
+      thumbnail is, that it not only preserves the original                        loss. More detail is shown in Fig. 22.
+      image but also keeps it global in the small resized                      (b) Mixup: Mixup blends two images based on the blending
+      image. On ImageNet, it shows impressive performance                          factor (alpha) and the corresponding labels of these
+      using resnet50 as a backbone. Overall, the cut-thumbnail                     images are also mixed in the same way. Mixup data
+      process and its comparison are shown in Fig. 16 and                          augmentation [52] consistently improved the perfor-
+      Fig. 21, respectively.                                                       mance not only in terms of accuracy but also in terms
+   Multi-Images Mixing: Multi-Images Mixing data aug-                              of robustness. Experiments on ImageNet-2012 [12],
+mentation uses more than one image and applies different                           CIFAR-10, CIFAR-100, Google commands 1 and UCI
+mixing strategies. Recently, many researchers have explored                        datasets 2 showed impressive results on SOTA methods.
+a lot of Multi-Images Mixing strategies and still, it is a                         Further demonstration and comparison are shown in the
+very attentive topic for many researchers. Recent work has                         Fig. 23.
+included Mixup, CutMix, SaliencyMix, and many more. Each                        1 https://research.googleblog.com/2017/08/launching-speech-commands-
+of the relevant multi-images image mixing data augmentation                   dataset.html
+techniques is discussed below.                                                  2 http://archive.ics.uci.edu/ml/index.php
+
+
+187544                                                                                                                                   VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+ (c) CutMix: CutMix tackles the issues of information loss
+      and region dropout [15]. It is inspired by cutout [41],
+      where any random region is filled with 0 or 255, while
+      in cutmix instead of filling the random region with
+      0 or 255, the region is filled with a patch from another
+      image. Correspondingly, their labels are also mixed
+      proportionally to the number of pixels mixed. It is
+      compared with other methods and shown in Fig. 23.
+ (d) SaliencyMix: This technique [53] tackles the problem
+      of cutmix and argues that filling a random region of                     FIGURE 28. A visual representation of SnapMix. Label generated by
+                                                                               SnapMix is visually more consistent with the mixed image semantic
+      the image with a patch from another will not guarantee                   structure compared to CutMix and Mixup, courtesy [56].
+      that patch has rich information and thereby mixing
+      labels of unguaranteed patches leads the model to learn
+      unnecessary information about the patch [53]. To deal
+      with that issue, saliencyMix first selects the salient part
+      of the image and pastes it to a random region or salient
+      or non-salient of another image. It is shown in Fig. 24
+      and Fig. 25.
+ (e) Random Slices Mixing Data Augmentation (RSMDA)
+      RSMDA [54] deals issues of feature losing in single
+      image erasing data augmentation. RSMDA gets the
+      slices of one image and mixes them with another
+                                                                               FIGURE 29. Example masks and mixed images from CIFAR-10 for FMix,
+      image alternatively and the corresponding labels are also                example is from [57].
+      mixed accordingly. RSMDA further investigates three
+      different strategies of RSMDA; row-wise slice mixing,
+      column-wise slice mixing and randomness of both.
+      Row-wise slice mixing has shown superior performance.
+      A demonstration of the row slices mixing strategy is in
+      Fig. 26.
+  (f) Puzzle Mix: Puzzle Mix data augmentation [55]
+      focuses on using explicitly salient information and basic
+      statistics of image wisely with the aim of breaking
+      the misleading supervision of neural networks over
+      existing data augmentation approaches. Furthermore,
+                                                                               FIGURE 30. This image shows the overview of MixMo augmentation, the
+      the demonstration is shown and compared with relevant                    image is taken from [58].
+      methods in Fig. 27.
+
+
+
+
+FIGURE 27. A visual representation of PuzzleMix. It ensures to contain
+sufficient target class information while preserving the local statistics of
+each [55].
+
+                                                                               FIGURE 31. A visual representation of StyleMix [59], example is from [59].
+ (g) Semantically Proportional Mixing (SnapMix): Snap-
+     Mix [56] utilises class activation map (CAM) to reduce
+     the label noise level. SnapMix creates the target label                        The overall process is demonstrated and compared with
+     considering the actual salient pixel taking part in the                        closely matching augmentation approaches in Fig. 28.
+     augmented image, which ensures semantic correspon-                         (h) FMix: FMix [57], a kind of mixed sample data aug-
+     dence between the augmented image and mixed labels.                            mentation (MSDA), utilises the random binary masks.
+
+VOLUME 12, 2024                                                                                                                                  187545
+                                                     T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+                                                                                  approaches and applies it to images, enabling the
+                                                                                  model to look at diverse samples. This method showed
+                                                                                  impressive results over SOTA image mixing methods.
+                                                                                  The overall demonstration is shown in Fig. 32.
+                                                                              (l) MixMatch: MixMatch [61] data augmentation tech-
+                                                                                  nique is very useful in semi-supervised learning. It aug-
+                                                                                  ments single image K times and passes all K number
+                                                                                  of images to a classifier, averages their prediction and
+                                                                                  finally, their predictions are sharpened by adjusting
+                                                                                  their distribution temperature term. It is demonstrated in
+                                                                                  Fig. 33.
+
+
+
+
+                                                                            FIGURE 33. Diagram of the label guessing process used in MixMatch,
+FIGURE 32. An illustrative example of RandomMix, image is taken             courtesy [61].
+from [60].
+
+
+
+
+     These random binary masks are acquired by applying
+     a threshold to low-frequency images that are obtained
+     from the Fourier space. Once the mask is obtained, one
+     color region is applied to input one and another color
+     region is applied to another input. The overall process is
+     shown in Fig. 29.
+                                                                            FIGURE 34. The procedure of FixMatch [63].
+ (i) MixMo: A work by Rame [58] focuses on the learning
+     of multi-input multi-output via sub-network, which
+     refers to a technique where multiple inputs are fed
+     into the network, and each input is processed by
+     a separate sub-network or branch within the overall
+     architecture. Each sub-network generates its own output,
+     which could represent different aspects or features
+     of the input data. The main motivation of the paper
+     is to replace direct hidden summing operations with
+     more solid mechanisms. For that purpose, it proposes
+     MixMo, which embeds M inputs into the shared space,
+     mixes and passes these to a further layer for classifi-
+     cation. Moreover, the overall process is demonstrated                  FIGURE 35. AugMix augmentation [64].
+     in Fig. 30:
+ (j) StyleMix: Recent article [59] targets previous approaches              (m) ReMixMatch: ReMixMatch [62], an extension of
+     problems that are unable to differentiate between content                  MixMatch [61] is proposed to make prior work efficient
+     and style features, approaches such as mixup based                         by introducing distribution alignment and augmentation
+     data augmentation. To remedy this problem, it proposes                     anchoring. The distribution alignment task aims to
+     two approaches styleMix and StyleCutMix, this is                           minimize the gap between the marginal distribution
+     the first work that separately deals with content and                      of predictions on unlabeled data and the marginal
+     style features of images very carefully and it showed                      distribution of ground truth labels. On the other
+     impressive performance on popular benchmark datasets.                      hand, augmentation anchoring feeds multiple strongly
+     The overall process is defined and compared with SOTA                      augmented versions of the input into the model and
+     approaches in Fig. 31.                                                     encourages each output to be close to the prediction
+(k) RandomMix: RandomMix [60] randomly selects aug-                             for a weakly-augmented version of the same input. The
+     mentation from a set of image mixing augmentation                          process is illustrated in Fig. 36.
+
+187546                                                                                                                                 VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+                                                                                     datasets i.e., CIFAR10, CIFAR100, and imageNet.
+                                                                                     RICAP demonstration is shown in Fig. 39.
+
+
+
+
+FIGURE 36. Anchoring augmentation. It makes predictions on strong
+augmentation of the same image (blue) using the forecast for a weakly
+enhanced image (green, centre), courtesy [62].
+
+
+
+                                                                               FIGURE 37. Simple Copy-Paste method, image courtesy [65].
+
+ (n) FixMatch: Fixmatch [63] is a method for improving
+      the performance of semi-supervised learning (SSL).
+      It first assigns pseudo-labels to unlabeled images that
+      have a predicted probability above a certain threshold,
+      and then trains the model to match these labels using
+      cross-entropy loss on a strongly augmented version of
+      the image. The process is illustrated in Fig. 34.
+ (o) AugMix: The approach proposed in [64] presents
+      Augmix, a data augmentation technique that aims to
+      reduce the distribution gap between training and test
+      data. Augmix applies M random augmentation to an
+      input image, each with a random strength, and merges
+                                                                               FIGURE 38. A visual comparison of linear methods and generalized
+      the resulting images to produce a new image that spans                   augmentation performed by Improved Mixed-Example [66].
+      a wider area of the input space. The process is illustrated
+      in Fig. 35, where three branches perform separate
+      augmentation and additional operations are added to
+      increase diversity. The resulting images are then mixed
+      to produce a final augmented image, which is effective
+      in improving model robustness.
+ (p) Simple Copy-Paste: Copy-paste [65] involves copying
+      and pasting instances from one image to another to
+      create an augmented image. This simple technique has
+      shown promising results and is easy to implement.
+      Fig. 37 illustrates the process, where instances from two
+      images are pasted onto each other at different scales.                   FIGURE 39. A conceptual explanation of the RICAP data
+ (q) Improved Mixed-Example Data Augmentation:                                 augmentation [67].
+      Recently, label non-preserving data augmentation tech-
+      niques based on linear combinations of two examples                       (s) Cutblur: Cutblur [68] explores and analyses existing
+      have demonstrated promising results. Summers et                               data augmentation techniques for super-resolution and
+      al. [66], the authors investigate two research questions:                     proposes another data augmentation technique for super-
+      (i) the reasons behind the success of these methods and                       resolution, named cutblur that cuts high-resolution
+      (ii) the significance of linearity in data augmentation.                      image patches and pastes to corresponding low-
+      Fig. 38 illustrates the overall process.                                      resolution images and vice-versa. Cutblur shows impres-
+  (r) Random image cropping and patching (RICAP):                                   sive performance on several super-resolution benchmark
+      RICAP [67] is a new data augmentation technique that                          datasets. Furthermore, the process is illustrated in
+      cuts and mixes four images rather than two images. The                        Fig. 41 and Fig. 42.
+      key idea behind RICAP is to crop patch from each of                       (t) ResizeMix: ResizeMix [69] method directly cuts and
+      the four images and then mixes these patch to create                          pastes the source data in four different ways to target
+      augmented image. The labels of the images are also                            the image. These four different ways include salient part,
+      mixed in proportion to the area of the patcehs. This                          non-part, random part or resized source image to patch,
+      technique showed impressive performance on popular                            as shown in the Fig. 40. It answers two questions:
+
+VOLUME 12, 2024                                                                                                                              187547
+                                                      T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+      • How to obtain a patch from the source image?
+      • Where to paste the patch from the source image in the
+        target image?
+     Furthermore, it was found that saliency information is
+     not important to promote mixing data augmentation.
+     ResizeMix is shown in the Fig. 40.
+ (u) ClassMix: ClassMix [70] is novel data augmentation                      FIGURE 42. A visual comparison between High resolution, low resolution
+     for semi-supervised learning for semantic segmentation                  and CutBlur, courtesy [68].
+     task. It showed that traditional data augmentation
+     approaches are not effective for image semantic segmen-
+     tation as they are for image classification. The proposed               (w) ObjectAug: ObjectAug [72] tackles the problem of
+     data augmentation named ClassMix, augments the train-                       mixing image-level data augmentation strategies, which
+     ing sample by mixing unlabeled samples, by exploiting                       failed to work for segmentation as object and back-
+     network prediction while taking into account object                         ground are coupled and boundaries of objects are not
+     boundaries. It showed a massive performance gain on                         augmented due to their fixed semantic bond with the
+     two common semantic segmentation datasets for semi-                         background. To mitigate this problem, Zhang et al. [72]
+     supervised learning. The overall process is shown in the                    proposes a novel approach named ObjectAug, object-
+     Fig. 43.                                                                    level augmentation for semantic segmentation. First,
+ (v) Context Decoupling Augmentation(CDA): CDA [71]                              it separates object(s) and backgrounds from an image
+     deals the problem of traditional data augmentation tech-                    with the help of semantic labels then each object is
+     niques for Weakly Supervised Semantic Segmentation                          augmented using popular data augmentation techniques
+     (WSSS), increasing the same contextual data semantic                        such as flipping and rotating. Pixels change due to these
+     samples does not add much value in object differen-                         data augmentation are restored using image inpainting.
+     tiation, i.e., in image classification, ‘‘cat’’ recognition                 Finally, the object(s) and background are coupled to cre-
+     is due to the cat itself and its surrounding context,                       ate an augmented image. Experimental results suggest
+     these both contexts discourages model to focus only on                      that ObjectAug has shown performance improvement
+     the cat. CDA increases diversity of the specific object                     for segmentation tasks. Furthermore, ObjectAug is
+     and it guides the network to break the dependencies                         shown in Fig. 45.
+     between object and contextual information. In this
+     way, it also provides augmentation and the network
+     focuses on object(s) only rather than object(s) and its
+     contextual information. A comparison of traditional data
+     augmentation and CDA is shown below in the Fig. 44.
+
+
+
+
+                                                                             FIGURE 43. ClassMix augmentation, two images are sampled then based
+FIGURE 40. A visual representation of different cropping manners from        on the predictions of each image a binary mask is created. The mask is
+the source image and different pasting manners to the target image,          then used to mix the images and their predictions [70].
+image is taken from [69].
+
+
+
+
+                                                                             2) AUTOAUGMENT
+                                                                             The goal of this technique is to find the data augmentation
+                                                                             policies from training data. It solves the problem of
+                                                                             finding the best augmentation policy as a discrete search
+                                                                             problem. It consists of a search algorithm and a search
+                                                                             space. Furthermore, these techniques are classified into two
+                                                                             sub-categories based on reinforcement learning and non-
+FIGURE 41. Illustration of CutBlur operation [68].                           reinforcement learning.
+
+187548                                                                                                                                  VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+FIGURE 44. Difference between the conventional augmentation approach           FIGURE 45. ObjectAug can perform various augmentation methods for
+and context decoupling augmentation (CDA) [71].                                each object to boost the performance of semantic segmentation. The left
+                                                                               husky is scaled and shifted, while the right one is flipped and shifted.
+                                                                               Thus, the boundaries between objects are extensively augmented to
+                                                                               boost their performance [72].
+
+   Reinforcement Learning data augmentation: Rein-
+forcement learning data augmentation techniques learn data
+augmentation policies from given data augmentation policies
+and magnitude.
+ (a) AutoAugment: AutoAugment [73] automatically finds
+     the best data augmentation rather than manual data
+     augmentation. To tackle the limitations of manual
+     search-based data augmentation, Cubuk et al. proposes
+     AutoAugment, where search space is designed and
+     has policies consisting of many sub-policies. Each
+     sub-policy has two parameters one is the image pro-
+     cessing function and the second one is the probability
+     with magnitude. These sub-policies are found using
+     reinforcement learning as a searching algorithm. The
+     overall process is demonstrated in Fig. 46.                               FIGURE 46. Overview of the sub-policies from ImageNet using
+                                                                               AutoAugment [73].
+ (b) Fast AutoAugment: Fast AutoAugment [92] deals
+     the problem of AutoAugment technique, which takes
+     a lot of time to find the optimal data augmentation
+     strategy. To reduce the searching time, fast auto
+     augment finds more optimal data augmentation using
+     an efficient search strategy based on density matching.
+     It reduces the higher order of training time compared
+     to AutoAugment. The overall procedure is shown in
+     Fig. 47.
+ (c) Faster AutoAugment: Taster AutoAugment [74]
+     intends to find effective data augmentation policies
+     very efficiently. Faster AutoAugment is based on
+     a differentiable augmentation searching policy and
+     additionally, it not only estimates gradients for many
+     transformation operations having discrete parameters
+     but also provides a mechanism for choosing operations                     FIGURE 47. Overview of augmentation search by Fast AutoAugment
+                                                                               algorithm, courtesy [92].
+     efficiently. Moreover, it introduces a training objective
+     function with aim of minimising the distance between
+     original and augmented distribution, which is also
+     differentiable. Parameters of augmentation are updated                          RL algorithms by targeting two issues i) learning
+     during backpropagation. The Overall process is defined                          data efficiency and ii) generalisation capability for
+     in Fig. 49:                                                                     new environments. Furthermore, it shows traditional
+ (d) Reinforcement Learning with Augmented Data                                      data augmentation techniques enable RL algorithms to
+     (RAD): RAD [75] enhances the performance of                                     outperform complex SOTA tasks for pixel-based control
+
+VOLUME 12, 2024                                                                                                                                 187549
+                                                      T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+FIGURE 48. Overview of different augmentation investigated in RAD, the
+example [75].
+
+
+
+     and state-based control. Overall process is demonstrated                FIGURE 50. An illustration of different automated augmentation policies,
+                                                                             courtesy [76].
+     in Fig. 48:
+ (e) Local Patch AutoAugment(LPA): LPA is the first
+     work [76] to finds data augmentation policy for patch
+     level using reinforcement learning, named multi-agent                         Sub-policy 1. (Color, 0.2, 8), (Rotate, 0.8, 10)
+     reinforcement learning (MARL). MARL starts by divid-                          Sub-policy 2. (BBox_Only_ShearY, 0.8, 5)
+     ing images into patches and jointly finds the optimal                         Sub-policy 3. (SolarizeAdd, 0.6, 8), (Brightness,
+     data augmentation policy for each patch. It shows                             0.8, 10)
+     competitive results on SOTA benchmarks. Overall                               Sub-policy 4. (ShearY, 0.6, 10), (BBox_Only_Equalize,
+     process is defined in Fig. 50:                                                0.6,8)
+                                                                                   Sub-policy 5. (Equalize, 0.6, 10), (TranslateX, 0.2, 2)
+
+                                                                              (g) Scale-aware Automatic Augmentation for Object
+                                                                                  Detection: The article [79] proposes a new data
+                                                                                  augmentation for object detection named scale aware
+                                                                                  autoAug, first, it defines a search space where image
+                                                                                  level and box level data augmentation are prepared
+                                                                                  for scale invariance, secondly, it also proposes a
+                                                                                  new search metric named Pareto scale balance for
+                                                                                  search augmentation effectively and efficiently. Some
+                                                                                  examples of data augmentation are shown in Fig. 53.
+                                                                             Non-Reinforcement Learning data augmentation: In
+                                                                             AutoAugment category, there are some approaches that
+                                                                             do not require any reinforcement learning algorithm to
+                                                                             find the best data augmentation, we refer to them as
+                                                                             non-reinforcement learning data augmentation. We cate-
+FIGURE 49. Overview of the Faster AutoAugment augmentation [74].             gorise a few of them as discussed below.
+                                                                              (a) RandAugment: Previous optimal augmentation find-
+ (f) Learning Data Augmentation Strategies for Object                             ing uses reinforcement or some complex learning
+     Detection: Zoph [78] proposes to use AutoAugment                             strategy that takes a lot of time to find. RandAugment
+     that learns the best policies for object detection. It finds                 augmentation [77] removes obstacles of a separate
+     the best operation and optimal value. Moreover, it deals                     searching phase, which makes training more complex
+     two key issues of augmentation for object detection,                         and consequently adds computational cost overhead.
+    a) Classification learned policies can not directly be                        To break this, randaugment applies randomly N number
+       applied for detection tasks, and it adds more com-                         of data augmentation methods with M magnitude
+       plexity to deal with bounding boxes if geometric                           of all augmentation methods. Some visualisation is
+       augmentation methods are applied.                                          demonstrated in Fig. 52:
+    b) Most researchers think it adds much less value                         (b) RangeAugment: RangeAugment [80] is a data augmen-
+       compared to designing new network architecture                             tation technique that aims to improve upon the short-
+       so gets less attention but augmentation for object                         comings of existing approaches like AutoAugment and
+       detection should be selected carefully.                                    RandAugment. These methods use manually-defined
+     Some sub-policies for this data augmentation are shown                       ranges of magnitudes for each type of data aug-
+     below:                                                                       mentation, which can result in sub-optimal policies.
+
+187550                                                                                                                                  VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+                                                                               FIGURE 53. Example of scale-aware search space which includes image
+                                                                               level and box-level augmentation [79].
+
+
+
+
+FIGURE 51. Different data augmentation sub-policies explored [78].
+
+
+
+
+                                                                               FIGURE 54. RangeAugment with neural network training [80].
+
+
+
+                                                                                     of data augmentation for an object detection, that
+                                                                                     is based on game-theoretic interpretation aka Nash
+                                                                                     equilibrium of data. Nash equilibrium provides the
+                                                                                     optimal bounding box predictor and optimal design
+                                                                                     for data augmentation. Optimal adversarial perturbation
+                                                                                     refers to the worst perturbation of ground truth, that
+                                                                                     forces the box predictor to learn from the most difficult
+                                                                                     distribution of samples. An example is shown in Fig. 55.
+
+
+FIGURE 52. Example images augmented by RandAugment [77].
+
+
+
+
+     In contrast, RangeAugment learns efficient ranges of
+     magnitudes for each augmentation and composite data
+     augmentation by introducing an auxiliary loss based
+     on image similarity. This loss is designed to control
+     the magnitude ranges, resulting in more effective and
+     optimal policies. The process of RangeAugment is                          FIGURE 55. Annotation distribution types. Adversarial augmentation
+                                                                               chooses bounding boxes that are as distinct from the truth as possible
+     illustrated in Fig. 54.                                                   while yet containing crucial object characteristics. The example is taken
+ (c) Adversarial Data Augmentation for Object Detec-                           from [81].
+     tion: Data augmentation improves performance but it
+     is difficult to understand whether these augmentation                      (d) Deep CNN Ensemble with Data Augmentation for
+     methods are optimal or not. Behpour et al. [81] provides                       Object Detection: It [82] is a new variant of the regions
+     a systematic way to find optimal adversarial perturbation                      with convolutional neural network (R-CNN) model with
+
+VOLUME 12, 2024                                                                                                                                   187551
+                                                        T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+     two core modifications in training and evaluation. First,
+     it uses several different CNN models as ensembler
+     in R-CNN, secondly, it smartly augments PASCAL
+     VOC training examples with Microsoft COCO data
+     by selecting a subset from Microsoft COCO datasets
+     that are consistent with PASCAL VOC. Consequently,
+     it increases the dataset size and improves the perfor-
+     mance.
+ (e) Robust and Accurate Object Detection via Adversar-
+     ial Learning: It [83] first shows classifier performance
+     gain from different data augmentation approaches when
+     it is fine-tuned to object detection tasks and suggests
+     that the performance in terms of accuracy or robustness
+     is not improving. The article provides a unique way
+     of exploring adversarial samples that helps to improve
+     performance. To do so, it augments the example
+     during the fine-tuning stage for object detectors by                      FIGURE 57. Overview of featMatch augmentation applied on images and
+     exploring adversarial samples, which is considered as                     features [95].
+
+     model-dependent data augmentation. First, it picks the
+     stronger adversarial sample from detector classification
+     and localization layers and ensures the augmentation
+     policy remains consistent. It showed significant per-
+     formance gain in terms of accuracy and robustness
+     on different object detection tasks. Furthermore, the
+     robustness and accuracy of the proposed method are
+     shown in Fig. 56.
+
+
+
+
+                                                                               FIGURE 58. Perspective transformation data augmentation [84].
+
+
+
+
+FIGURE 56. Overview of Robust and Accurate Object detection via
+                                                                               FIGURE 59. Overview of interpolation and extrapolation between
+adversarial learning. In the top image, it improves object detector
+                                                                               handwritten characters. Original characters are shown in bold [94].
+accuracy on clean images. In the middle, it improves the detector’s
+robustness against natural corruption, and at the bottom, it improves the
+robustness against cross-dataset domain shift. The image is taken
+from [79].
+                                                                                     Thus, it mimics images as if they are taken at a certain
+ (f) Perspective Transformation Data Augmentation for                                angle where the camera can not capture those images.
+     Object Detection: It [84] is a new data augmentation for                        This method showed effectiveness on several object
+     objection detection named perspective transformation                            detection datasets. An example of the proposed data
+     that generates new images captured at different angles.                         augmentation is shown in Fig. 58.
+
+187552                                                                                                                                    VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+                                                                                    the difference between image-level and feature-level
+                                                                                    augmentation and consistency is shown in Fig. 57.
+                                                                                (b) Dataset Augmentation in Feature Space: It [94]
+                                                                                    first uses encoder-decoder to learn representation, then
+                                                                                    on representation apply different transformations such
+                                                                                    as adding noise, interpolating, or extrapolating. The
+FIGURE 60. Overview of the original image and two stylized images by                proposed method has shown performance improvement
+STaDA [98].                                                                         on both static and sequential data. Moreover, a demon-
+                                                                                    stration of this augmentation is shown in Fig. 59.
+                                                                                (c) Feature Space Augmentation for Long-Tailed Data:
+                                                                                    This augmentation [95] is a novel data augmentation in
+                                                                                    feature space to mitigate the long-tailed issue and uplift
+                                                                                    the under-represented class samples. The proposed
+                                                                                    approach first separates class-specific features into
+                                                                                    generic and specific features with the help of class
+FIGURE 61. Overview of Style augmentation applied to an image. The                  activation maps. Under-represented class samples are
+shape is preserved but the style, including color, texture, and contrast is         generated by injecting class-specific features of under-
+randomized [101].
+                                                                                    represented classes with class-generic features from
+                                                                                    other confusing classes. It enables diverse data and
+                                                                                    also deals with the problem of under-represented class
+ (g) Deep Adversarial Data Augmentation (DADA) for                                  samples. It has shown SOTA performance on different
+     Extremely Low Data Regimes: DADA [85] deals the                                datasets. It is demonstrated in Fig. 62.
+     challenge of working with extremely low data regimes,                      (d) Adversarial Feature AugmentationAFA: GANs
+     where there is very little labeled data and no unlabeled                       showed promising results in unsupervised domain adap-
+     data available. To deal with that problem, DADA is                             tation to learn target domain features indistinguishable
+     proposed, where data augmentation is formulated as a                           from the source domain. AFA [96] extends GAN by
+     problem of training class conditional and supervised                           contributing: i) it forces feature extractor to be domain-
+     GAN. Furthermore, it also introduces new discriminator                         invariant ii) To train it via data augmentation in feature
+     loss with aim of fitting data augmentation where real and                      space, named feature augmentation.
+     augmented samples are forced to participate equally and                    (e) Understanding data augmentation for classification:
+     be consistent in finding decision boundaries.                                  when to warp?: It [97] investigates the data augmen-
+                                                                                    tation advantages on image space and feature space
+3) FEATURE AUGMENTATION                                                             during training. It proposes two approaches: i) data
+Feature augmentation is another category of data aug-                               warping which generates extra samples in image space
+mentation, where images are transformed into embedding                              using data augmentation methods and ii) synthetic over-
+or representation then data augmentation is performed on                            sampling, which generates samples in feature space.
+the embedding of the image. This technique enhances the                             It also suggests that it is possible to apply general data
+feature space used for model training by modifying these                            augmentation techniques in feature space if reasonable
+embeddings, rather than directly altering the raw image                             data augmentation methods for data are known.
+data. Recently a few works have been done in this area,
+we selectively highlight the work in a precise way.
+ (a) FeatMatch: FeatMatch [93] is a novel approach of data
+     augmentation in features space for SSL inspired by an
+     image-based SSL method that uses a combination of
+     augmentation methods of the images and consistency
+     regularization. Image-based SSL methods are restricted
+     to only conventional data augmentation. To break this
+     end, the feature-based SSL method produced diverse
+     features from complex data augmentation methods.
+     One key point is, these advanced data augmentation                        FIGURE 62. Left: limited but well-spread data. Right: Without sufficient
+     approaches exploit the information from both intra-class                  data [95].
+     and inter-class representations extracted via clustering.
+     The proposed method only showed significant per-
+     formance gain on min-Imagenet such as an absolute                         4) NEURAL STYLE TRANSFER
+     17.44% gain on miniImageNet, but also showed robust-                      It is another category of data augmentation, which can
+     ness on samples that are out-of-distribution. Moreover,                   transfer the artist style of one image to another without
+
+VOLUME 12, 2024                                                                                                                                   187553
+                                                       T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+FIGURE 63. Overview of the styled image by the neural algorithm [103].        FIGURE 65. SatSynth flow mechanism, image courtesy [104].
+
+
+
+
+                                                                              FIGURE 66. DiffuseMix working architecture, image source [105].
+
+
+
+FIGURE 64. Comparison of content and random initialization. Authors
+observe that output images initialized as the noise appeared distorted
+and discolored and failed to retain the content fidelity [102].
+
+
+
+changing semantics at a high level. It brings more variety
+to the training set. The main objective of this neural style
+transfer is to generate a third image from two images, where
+one image provides texture content and another provides
+high-level semantic content. We explore some of the SOTA                      FIGURE 67. StableRep flow mechanism, image courtesy [106].
+
+augmentation methods for the sub-category.
+ (a) Style Transfer as Data Augmentation (STaDA):                                   data augmentation. StyPath is data augmentation that
+     STaDA [98] is thoroughly evaluated different SOTA                              transfers style intending to reduce bias. The proposed
+     neural style transfer algorithms as data augmentation                          augmentation is much faster than SOTA augmentation
+     named STaDA for image classification tasks. It shows                           methods for AMR classification. Some samples are
+     significant performance gain on Caltech 101 [99]                               shown in Fig. 64.
+     and Caltech 256 [100] datasets. Furthermore, it also
+     combines neural style transfer algorithms with conven-
+     tional data augmentation methods. A sample of this
+     augmentation is shown in Fig. 60.
+ (b) Data Augmentation via Style Randomization (SA):
+     SA [101] is a novel data augmentation, which is based on
+     style neural transfer. SA randomizes the color, contrast,
+     and texture while maintaining the shape and semantic
+     content during the training. This is done by picking an                  FIGURE 68. Effective data augmentation, image source [107].
+     arbitrary style transfer network for randomizing the style
+     and by getting the target style from multivariate normal                  (d) A Neural Algorithm of Artistic Style: It [103]
+     distribution embedding. It improves performance in                            introduces an artificial system (AS) based on a deep
+     three different tasks: classification, regression, and                        neural network that generates artistic images of high
+     domain adaptation. The style augmentation sample is                           perceptual quality. AS creates neural embedding then it
+     shown in Fig. 61.                                                             uses the embedding to separate the style and content of
+ (c) Style-Transfer Data Augmentation (STDA): STDA                                 the image and then recombines the content and style of
+     [102] is a novel pipeline for Antibody Mediated Rejec-                        target images to generate the artistic image. The sample
+     tion (AMR) classification in kidneys based on StyPath                         is shown in Fig. 63
+
+187554                                                                                                                                   VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+TABLE 1. Effectiveness levels of different augmentation types.
+
+
+
+
+5) DIFFUSION DATA AUGMENTATION                                                      for manual annotations, enhancing model performance
+This technique generates new data samples by simulating the                         by providing more training data that captures the varied
+diffusion process, adding random perturbations followed by                          scales and frequencies of semantic classes in satellite
+smoothing. It creates realistic data variations, enhancing the                      imagery, as shown in Fig. 65.
+training set’s diversity and improving model robustness and                     (b) DiffuseMix: DiffuseMix [105] is a diffusion model-
+generalization.                                                                     based data augmentation technique that preserves
+                                                                                    label integrity and avoids unrealistic image gen-
+ (a) SatSynth: SatSynth [104] uses denoising diffusion                              eration. By combining partial natural images with
+     probabilistic models to generate high-quality, diverse                         their generated counterparts and integrating fractal
+     image-mask pairs for augmenting training data in aerial                        patterns, this method improves the generalization
+     semantic segmentation. This approach reduces the need                          of deep neural networks and enhances resilience
+
+VOLUME 12, 2024                                                                                                                      187555
+                                                      T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+TABLE 2. Dataset distribution summary.
+
+
+
+
+TABLE 3. Baseline performance comparison of various augmentation on CIFAR10 and CIFAR100 datasets, image classification. Note: + sign after dataset
+name shows that traditional data augmentation methods have been used.
+
+
+
+
+     against adversarial attacks. Overall flow is shown                           images. This approach demonstrates that synthetic
+     in Fig. 66.                                                                  images can effectively train self-supervised methods,
+ (c) StableRep: StableRep [106] explores using synthetic                          matching or exceeding the performance of real image
+     images generated by the text-to-image model Stable                           counterparts.
+     Diffusion to learn visual representations, as shwon in                   (d) Effective data augmentation with diffusion models:
+     Fig. 67. By optimizing the generative model with proper                      It [107] uses to enhance data augmentation by altering
+     classifier-free guidance and employing a multi-positive                      high-level semantic attributes in images, as shown in
+     contrastive learning method, StableRep achieves repre-                       Fig. 68. This method goes beyond simple transfor-
+     sentation learning performance that surpasses SimCLR                         mations like rotations and flips, introducing greater
+     and CLIP on large-scale datasets, solely using synthetic                     diversity by editing images to change their semantics,
+
+
+187556                                                                                                                                  VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+TABLE 4. Performance comparison of the various image erasing and image mixing augmentation methods for image classification problems.
+
+
+
+
+                                                                               III. RESULTS
+                                                                               In this section, we provide the detailed result for various
+                                                                               CV tasks such as image classification, object detection, and
+                                                                               semantic segmentation. The main purpose is to show the
+                                                                               effect of data augmentation on different CV tasks and to do
+                                                                               so, we compile results from various SOTA data augmentation
+                                                                               works. We have shown effect of the image data augmentation
+                                                                               on abstract level for different tasks as shown in Table 1. The
+                                                                               used datasets are summarized in Table 2.
+FIGURE 69. Diff-Mix data augmentation providing diversity and
+faithfulness as compared to other augmentation, image source [108].
+
+
+                                                                               A. IMAGE CLASSIFICATION
+     such as altering the animal species present. This                         In this section, we discuss image classification results. Table 3
+     approach improves model robustness and generalization                     compares the baseline performance of various augmentation
+     with minimal labeled examples.                                            techniques applied to image classification tasks using the
+ (e) Diff-Mix: Diff-Mix [108] uses text-to-image diffusion                     CIFAR10 and CIFAR100 datasets. Baseline models like
+     models for inter-class data augmentation, enhancing                       ResNet-18, ResNet-50, and WideResNet-28-10, along with
+     image classification by translating images between                        their variants augmented with techniques such as CutOut,
+     classes. This method tackles the limitations of traditional               Random Erasing, CutMix, and SaliencyMix, are evaluated.
+     augmentations, improving both foreground accuracy                         The accuracies achieved by each model variant on both
+     and background diversity, and boosting classifica-                        datasets reveal insights into the effectiveness of different
+     tion performance with diverse, context-rich synthetic                     augmentation methods, with techniques like Random Erasing
+     images. Moreover overall, flow and comparison are                         and SaliencyMix showing substantial improvements, partic-
+     shown in Fig. 69.                                                         ularly on the CIFAR100 dataset. This table highlights the
+
+VOLUME 12, 2024                                                                                                                          187557
+                                                      T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+TABLE 5. Top-1 Accuracy (%) comparison when 1.2M generated images are used for data augmentation. Models trained only on generated images
+perform worse than those with real data, but augmenting real data with generated images from a fine-tuned diffusion model significantly boosts
+performance.
+
+
+
+
+TABLE 6. Comparison on CIFAR-10 and SVHN. The number represents accuracy.
+
+
+
+
+efficacy of various augmentation strategies in enhancing                        Table 5 presents a comparison of different image
+image classification performance.                                            data augmentations’ effects on ViT architectures. Table 6
+   Table 4 offers a comprehensive comparison of image                        compares semi-supervised learning methods on CIFAR-
+erasing and mixing augmentation methods for image classi-                    10 and SVHN datasets, reporting accuracies under dif-
+fication tasks. The accuracies achieved by different augmen-                 ferent label budgets (40 to 4,000 labels). Methods like
+tation techniques on datasets like CIFAR-10, CIFAR-100,                      VAT, Mean Teacher, MixMatch, and UDA are evaluated,
+and mini-ImageNet are reported, evaluating methods such                      revealing their performance across varying label budgets
+as Cutout, Random Erasing, MixUp, SaliencyMix, FMix,                         and datasets. Notably, some methods significantly improve
+MixMo, and StyleMix. By comparing these methods, insights                    over supervised learning baselines, especially when labeled
+into their relative effectiveness and suitability for different              data is scarce. This table underscores the importance of
+datasets emerge, guiding researchers and practitioners in                    semi-supervised learning techniques in scenarios with limited
+selecting the most appropriate augmentation techniques.                      labeled data.
+
+
+187558                                                                                                                                  VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+TABLE 7. Comparison on CIFAR-100 and mini-ImageNet. The number represents error rates.
+
+
+
+
+TABLE 8. Comparison of test error rates on CIFAR-10 & SVHN using WideResNet-28 and CNN-13.
+
+
+
+
+   Table 7 and Table 8 compare semi-supervised learning                        B. OBJECT DETECTION
+methods on CIFAR-100 and mini-ImageNet datasets, focus-                        In this section, we explore the effectiveness of various
+ing on error rates across different label budgets. Evaluating                  image data augmentation techniques on the COCO2017 [88],
+methods such as PseudoLabel, Label Propagation, Mean                           PASCAL VOC [89], VOC 2007 [86], and VOC 2012 [87]
+Teacher, and MixMatch, these tables provide insights into                      datasets, which are commonly used for object detection tasks.
+their effectiveness in leveraging unlabeled data to improve                    We compile results from several SOTA data augmentation
+classification accuracy. The findings highlight the potential of               methods and present them in three tables: Table 9, Table 10,
+semi-supervised learning approaches to alleviate data scarcity                 and Table 11. Table 9 shows several classical and automatic
+and enhance classification efficiency across diverse datasets                  data augmentation methods promising performance on the
+and label budgets.                                                             PASCAL VOC dataset. Table 10 illustrates that Faster
+
+
+VOLUME 12, 2024                                                                                                                      187559
+                                                     T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+TABLE 9. Data augmentation effect on different object detection methods using PASCAL VOC dataset.
+
+
+
+
+187560                                                                                                                                 VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+R-CNN (FRCNN), combined with synthetic data, achieves                               learn from training. This results in average performance
+the best mean Average Precision (mAP) on the VOC                                    and possible under-fitting.
+2007 dataset. Table 11 shows that DetAdvProp achieves                             • Loss of Information: For instance, some augmenta-
+the highest scores on the VOC 2012 dataset, outperforming                           tion strategies such as aggressive transformations or
+AutoAugment [73]. The results are evaluated using mean                              distortions may introduce noise and other unnecessary
+Average Precision (mAP), Average Precision (AP) at Inter-                           variations to the data. In case these variations hide vital
+section over Union (IOU) of 0.5 (AP50), and AP at IOU                               features or patterns necessary for learning by the model
+of 0.75 (AP75) metrics. This detailed comparison provides                           it might not generalize well leading to under-fitting.
+valuable insights into the performance and suitability of                         • Inadequate Diversity: If the techniques for improve-
+different data augmentation techniques for object detection                         ment are not sufficient to diversify the training data,
+tasks on these datasets.                                                            then during training process it may be impossible to
+                                                                                    model encounter a wide range of scenarios. This limited
+C. SEMANTIC SEGMENTATION                                                            exposure to diverse examples can hamper the model’s
+This subsection presents the results of semantic segmentation                       ability to generalize well to unseen data, contributing to
+on the PASCAL VOC and Cityscapes datasets, which are                                underfitting.
+frequently used in various research studies. We compiled                          While primarily meant for dealing overfitting, the way
+the validation set results in Table 12 and Table 13, showing                   in which data augmentation impacts on underfitting is
+the impact of SOTA data augmentation methods on the                            usually indirect and is influenced by factors such as over-
+semantic segmentation task. The results are reported in                        regularization, loss of information as well as lack of diversity
+terms of mean Intersection over Union (mIoU), which                            in augmented data. Therefore, appropriate adoption and use
+measures accuracy on the Cityscapes dataset, and on the                        of augmentation techniques is necessary so that we strike
+PASCAL VOC dataset, as shown in Table 12 and Table 13,                         a balance between preventing overfitting and mitigating
+respectively. We observed performance gains in several                         underfitting.
+metrics, including mIoU and mean Average Precision (mAP),
+with a variety of semantic segmentation models such as                         B. CURRENT APPROACHES
+Deeplabv3+ [114], DeepLab-v2 [70], Xception-65 [114],                          Currently, image mixing methods and AutoAugment meth-
+ExFuse [115], and Efficient-L2 [116]. Incorporating data                       ods are successful for image classification tasks, scale aware
+augmentation techniques has been shown to enhance the                          based AutoAugment methods are showing promising results
+performance of these models significantly. Notably, advanced                   in detection tasks and semantic segmentation tasks. But these
+image data augmentation methods have demonstrated greater                      data augmentation performances can vary with the type of
+improvements in performance compared to traditional tech-                      data augmentation applied, as it is known that combined
+niques. Table 12 and Table 13 provide detailed evidence                        data augmentation methods show better performance than
+of these improvements. The traditional data augmentation                       single one [34], [117]. Additionally, effectiveness level for
+methods include rotation, scaling, flipping, and shifting [72].                each task is shown in Table 1, sorted alphabetically by the
+By comparing these methods, we highlight the significant                       Augmentation Category.
+contributions that advanced data augmentation techniques
+make to the accuracy and efficiency of semantic segmentation                   C. THEORETICAL FOUNDATIONS OF DATA
+models on these benchmark datasets. This comprehensive                         AUGMENTATION
+analysis underscores the importance of selecting appropriate                   Data augmentation methods are based on several theoretical
+augmentation strategies to optimize model performance for                      concepts that explain the advantage of data augmentation.
+semantic segmentation tasks.
+                                                                               1) DATA DIVERSITY AND GENERALIZATION
+IV. DISCUSSION                                                                 The main reason behind data augmentation is to increase
+A. UNDERFITTING CAUSED BY DATA AUGMENTATION                                    the variability of the training data set artificially. The model
+Underfitting occurs when a model is unable to capture the                      is able to see more examples because it performs rotations,
+underlying trends in data, often because of its simplicity                     translations, and color modifications on the model. This
+or limited capacity. Data augmentation techniques are                          helps in reducing overfitting as the model learns better to
+mostly used for mitigation of overfitting via bringing in                      predict data it has never seen before. Prior research has also
+heterogeneity into training data; however, they can also                       found that a larger and more diverse training set enables a
+indirectly impact underfitting.                                                smoother approximation of the underlying data distribution,
+   Here are some of the ways that data augmentation might                      thus enhancing the overall generalization of the model [183].
+lead to underfitting:
+   • Over-regularization:     Augmentation techniques that                     2) REGULARIZATION EFFECT
+      are excessive or wrongly applied may cause over-                         Data augmentation can also be considered as a regularizer
+      regularization thus limiting the ability of the model to                 since it involves adding some noise into the training process.
+
+VOLUME 12, 2024                                                                                                                         187561
+187562
+                  TABLE 10. VOC 2007 test detection average precision (%). FRCN* refers to FRCN with training schedule in [146] and SD refers to synthetic data.
+
+
+
+
+VOLUME 12, 2024
+                                                                                                                                                                   T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+TABLE 11. Results on PASCAL VOC 2012. The proposed DetAdvProp gives            5) INFORMATION THEORY
+the highest score on every model and metric. It largely outperforms
+AutoAugment [73] when facing domain shift.                                     From an information theory point of view, the idea can be
+                                                                               interpreted as one of maximizing the conditional mutual
+                                                                               information between the input and the desired output. The
+                                                                               model can then hold more features that relate to the target
+                                                                               labels when more variant examples are offered. This mutual
+                                                                               information is able to increase performance capabilities and
+                                                                               generalization of a model since the knowledge about the
+                                                                               input-output dependency is improved [189], [190].
+                                                                                  Empirical Evidence: Many empirical researches have
+                                                                               also affirmed the theoretical background of data augmenta-
+                                                                               tion. For example, experiments demonstrate that additional
+                                                                               training data may increase the performance of models on
+                                                                               benchmark like CIFAR-10 and ImageNet. These empirical
+                                                                               results provide strong support for the theoretical principles
+                                                                               discussed above.
+
+
+                                                                               D. TRADE-OFFS BETWEEN COMPUTATIONAL
+                                                                               COMPLEXITY AND PERFORMANCE GAINS
+                                                                               In this subsection, we explore the trade-offs between com-
+This noise hinders the model from learning the training data
+                                                                               putational complexity and performance gains for different
+and forces the model to focus on more general information.
+                                                                               data augmentation techniques. Data augmentation enhances
+From the theory perspective, it is similar to adding a
+                                                                               model generalization but comes with varying computational
+regularization term to the loss function, which would punish
+                                                                               costs. Understanding these trade-offs is crucial for selecting
+the complex learning models in favor of simpler and more
+                                                                               the most appropriate augmentation methods, especially in
+general solutions [184]. Dropout and weight decay methods
+                                                                               resource-constrained environments.
+achieve a similar goal but, unlike it, data enhancement
+                                                                                  Table 14 summarizes the performance gains and computa-
+manipulates the initial data, which is often more reasonable
+                                                                               tional complexity associated with different data augmentation
+and efficient.
+                                                                               techniques. From Table 14, we observe that augmentation
+                                                                               techniques such as geometric image augmentation and
+3) MANIFOLD LEARNING
+                                                                               non-geometric augmentation offer moderate performance
+The input data in computer vision tasks can be significantly                   gains with low computational complexity. These methods,
+high dimensional but the data lies on low dimensional                          including rotation, translation, flipping, cropping, and resiz-
+manifold. Data augmentation allows to better cover this                        ing, are computationally efficient and can provide significant
+manifold by generating new data samples that conform                           improvements in model generalization.
+to the same underlying structure. This is particularly                            Color space augmentation and image erasing techniques,
+important as it enhances the performance of the model in                       which include jitter, kernel filter, cutout, and random erasing,
+learning the manifold and hence improving performance                          offer higher performance gains at a slightly increased com-
+in applications such as image classification and object                        putational complexity. These methods introduce variations in
+detection [185], [186]. Recent works on the theoretical                        color and texture, enhancing the robustness of models against
+properties of Manifold Learning also suggest that better                       variations in input data.
+generalization can be achieved by sampling more of the                            Image mixing techniques, such as local augment, self-
+manifold.                                                                      augmentation, and mixup, provide high performance gains
+                                                                               but require medium to high computational resources. These
+4) INVARIANT REPRESENTATIONS                                                   methods involve complex operations such as blending
+Most data augmentation methods attempt to generate transla-                    multiple images or patches, which can be computationally
+tions in which the model should not change its prediction.                     intensive.
+For instance, a model that predicts the category of an                            AutoAugment techniques, including fast AutoAugment,
+image should predict an object’s class independent from its                    faster AutoAugment, and RandAugment, offer high perfor-
+orientation and lighting. Through training on mixtures of                      mance gains but come with high computational complexity.
+augmented data, the model is encouraged to learn invariant                     These methods involve automated policy search or aug-
+representations that are necessary for robustness. This can                    mentation strength adjustment, which requires significant
+be related to theoretical concept of equivariance which states                 computational resources.
+that specific changes in input should lead to specific changes                    Feature-based augmentation methods, such as FeatMatch
+in the result [187], [188].                                                    and dataset augmentation in feature space, provide moderate
+
+VOLUME 12, 2024                                                                                                                         187563
+                                                       T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+TABLE 12. Results of Performance (mIoU) on Cityscapes validation set, sorted by Full column in ascending order.
+
+
+
+
+to high performance gains with medium computational                           approaches, we have identified several challenges and
+complexity. These techniques involve augmenting features                      difficulties that remain to be dealt, as listed below:
+extracted from images, which can enhance model robustness
+without requiring excessive computational resources.
+                                                                                 • Label Smoothing in Image Manipulation and Eras-
+   Neural style transfer techniques, including neural trans-
+ferable style, data augmentation via style randomization,                          ing: In image mixing techniques, label smoothing has
+and style-transfer data augmentation, offer high performance                       been effectively used, where the mixing of image
+gains but require high computational complexity. These                             portions corresponds to the mixing of labels. However,
+methods involve synthesizing images with specific artistic                         this concept has not been explored for image manip-
+styles, which can significantly impact model performance but                       ulation and image erasing subcategories, where parts
+involve computationally intensive style transfer processes.                        of the image are removed. For example, in cutout data
+   Generative augmentation methods, such as satSynth and                           augmentation, where a portion of the image is randomly
+DiffusionMix, provide high performance gains but come with                         cut out, the corresponding label should also be adjusted.
+high computational complexity. These techniques involve                            Investigating label smoothing for these subcategories
+generating synthetic data using generative models, which                           presents an interesting open research question and could
+can enhance model generalization but require substantial                           potentially improve model performance by providing
+computational resources for training.                                              more accurate label representations.
+                                                                                 • Importance-Based Data Augmentation: Currently,
+   By analyzing the computational costs and performance
+benefits of each technique, practitioners can make informed                        data augmentation is applied uniformly across all
+decisions based on their specific constraints and objectives.                      training examples without considering the difficulty
+This balanced approach ensures that the chosen data aug-                           level of each example. However, not all examples are
+mentation strategy aligns with the available resources while                       equally challenging for the neural network to learn.
+maximizing model performance.                                                      Applying augmentation selectively to more difficult
+                                                                                   examples, based on their importance or difficulty, could
+                                                                                   lead to better model performance. Future research
+E. FUTURE DIRECTIONS                                                               could explore methods to quantify example difficulty
+In this subsection, we provide research questions as future                        and develop strategies for targeted data augmentation.
+directions. Despite the success of data augmentation tech-                         Understanding how neural networks behave when aug-
+niques in different Computer Vision tasks, there are still                         mented data is applied selectively to difficult examples
+unresolved challenges in SOTA data augmentation tech-                              could provide new insights into training more robust
+niques. After thoroughly reviewing SOTA data augmentation                          models.
+
+187564                                                                                                                                   VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+TABLE 13. Results of Performance mean intersection over union (mIoU) on the Pascal VOC 2012 validation set.
+
+
+
+
+   • Mixing     Multiple Salient Parts in Image Mixing                              salient parts of more than two images, with correspond-
+      Techniques: In current image mixing data augmentation                         ing label adjustments, to determine its influence on
+      approaches, such as RICAP [67], the mixing of image                           model performance and adversarial robustness.
+      parts often involves more than two images. However,                         • Order of Augmentation Methods in Auto Augmen-
+      the impact of mixing truly salient parts from multiple                        tation: In the realm of random data augmentation,
+      images on model accuracy and robustness against                               particularly within the auto augmentation category,
+      adversarial attacks has not been thoroughly investigated.                     the sequence in which augmentation methods are
+      Future research should explore the effects of mixing                          applied has not been extensively studied. The order
+
+
+VOLUME 12, 2024                                                                                                                     187565
+                                                    T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+TABLE 14. Performance Gains vs. computational complexity of data augmentation techniques.
+
+
+
+
+     of augmentation methods may significantly impact                           interesting aspect that can be explored. For the current
+     model performance. Exploring various sequences, such                       approaches, it seems like it depends on the dataset,
+     as applying traditional data augmentation methods                          model architecture, and task. Currently, approaches are
+     followed by image mixing, or ordering methods based                        conducting experiments in data space and feature space
+     on their performance impact, could uncover optimal                         and then selecting the best one [97]. It is not the optimal
+     augmentation strategies. Researching the potential ben-                    way to find data augmentation for specific space. It is
+     efits of different augmentation orders could lead to more                  still an open challenge to be solved.
+     effective and efficient data augmentation pipelines.                     • Choosing Data Augmentation Techniques
+   • Optimal Order and Number of Augmented Samples:                             The selection of data augmentation techniques plays
+     Finding the optimal order of data augmentation methods                     a crucial role in enhancing model performance and
+     and the optimal number of samples to augment are                           generalization across various computer vision tasks.
+     open challenges, particularly in methods like randAug-                     This decision is heavily influenced by both the char-
+     ment. The sequence in which augmentation methods                           acteristics of the dataset and the architecture of the
+     are applied and the number of augmented samples                            model being employed [11]. For instance, in datasets
+     can significantly impact model performance. Future                         such as MNIST [40], geometric transformations like
+     research should aim to develop systematic approaches                       rotations can pose challenges as they may alter labels of
+     to determine these optimal parameters. Tackling these                      digits like 6 and 9. Conversely, densely parameterized
+     challenges could enhance the effectiveness of data aug-                    CNNs are more susceptible to overfitting on weakly
+     mentation in improving model accuracy and robustness.                      augmented datasets, whereas shallowly parameterized
+   • Generative adversarial networks and variational                            CNNs may benefit from more aggressive data aug-
+     autoencoders (VAEs): GANs and VAEs are the meth-                           mentation strategies. Current practices typically involve
+     ods for generating synthetic data which can help to                        empirical validation through extensive experimentation
+     increase the diversity of the training datasets and thus                   to determine the optimal combination of model architec-
+     make the obtained models more general. GAN-based                           ture and data augmentation techniques. However, there
+     augmentation methods have the ability to generate a high                   is a critical need for systematic approaches that integrate
+     degree of realism and diversity, which is highly useful                    dataset-specific characteristics and model architecture
+     for developing robust models [37], [38]. VAEs further                      considerations into the selection process. This system-
+     offer a probabilistic framework that allows a new set of                   atic approach would ensure that data augmentation
+     data to be generated using a latent representation of the                  strategies are tailored to maximize model performance
+     given input. These generative models can be particularly                   and robustness across different application domains.
+     interesting in scenarios when labeled data is scarce.                      Tackling these challenges will advance our understand-
+     However, these approaches have both limitations. One                       ing of how to effectively leverage data augmentation
+     such example is that training GANs might be problem-                       to improve the efficiency and effectiveness of deep
+     atic due to concerns such as mode collapse or instability.                 learning models in real-world applications.
+     They need to be carefully tuned and used with a huge
+     amount of computational resources. VAEs are more                      V. CONCLUSION
+     stable which might result in less sharp image quality                 This survey provides an extensive review of modern image
+     compared to GANs, which might impact the application.                 data augmentation methods aimed at mitigating overfitting
+   • Augmentation for spaces: Most of the data augmenta-                   in computer vision tasks. By categorizing these methods
+     tion approaches have been explored on the image level                 and exploring their fundamental principles, we offer a
+     - data space. Very few research works have explored                   comprehensive understanding of their applicability across
+     data on feature level - feature space. The challenge                  diverse domains within computer vision. We have collected
+     here arises, in which space should we apply data                      the result to show their effectiveness through comprehensive
+     augmentation, data space, or feature space? It is another             tables, demonstrating their impact on tasks such as image
+
+187566                                                                                                                                VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+classification, object detection, and semantic segmentation.                         [17] Z. Zhao, D. Dua, and S. Singh, ‘‘Generating natural adversarial
+These evaluations underscore the pivotal role of data                                     examples,’’ 2017, arXiv:1710.11342.
+                                                                                     [18] A. Madry, A. Makelov, L. Schmidt, D. Tsipras, and A. Vladu,
+augmentation in improving model generalization and perfor-                                ‘‘Towards deep learning models resistant to adversarial attacks,’’ 2017,
+mance across different datasets and model architectures. Our                              arXiv:1706.06083.
+analysis covers both supervised and semi-supervised learning                         [19] M. Turab, T. Kumar, M. Bendechache, and T. Saber, ‘‘Investigating
+                                                                                          multi-feature selection and ensembling for audio classification,’’ 2022,
+scenarios, facilitating a nuanced comparison and highlighting                             arXiv:2206.07511.
+similarities across advanced algorithms tailored for dif-                            [20] L. Nanni, G. Maguolo, and M. Paci, ‘‘Data augmentation approaches
+ferent learning paradigms. Moreover, we have identified                                   for improving animal audio classification,’’ Ecol. Informat., vol. 57,
+current limitations in existing data augmentation techniques,                             May 2020, Art. no. 101084.
+                                                                                     [21] T. Ko, V. Peddinti, D. Povey, and S. Khudanpur, ‘‘Audio augmentation
+suggesting avenues for future research and development.                                   for speech recognition,’’ in Proc. 16th Annu. Conf. Int. Speech Commun.
+By integrating more results and their associated discussions                              Assoc., Sep. 2015, pp. 1–26.
+from the tables presented in this paper, our conclusion                              [22] A. Chandio, Y. Shen, M. Bendechache, I. Inayat, and T. Kumar, ‘‘AUDD:
+                                                                                          Audio Urdu digits dataset for automatic audio Urdu digit recognition,’’
+reinforces the significance of advanced data augmentation                                 Appl. Sci., vol. 11, no. 19, p. 8842, Sep. 2021.
+methods in advancing the state-of-the-art in computer vision                         [23] J. Park, T. Kumar, and S. Bae, ‘‘Search of an optimal sound augmentation
+and underscores their potential for further enhancing model                               policy for environmental sound classification with deep neural networks,’’
+                                                                                          in Proc. Korean Soc. Broadcast Eng. Conf., 2020, pp. 18–21.
+robustness and accuracy in real-world applications.
+                                                                                     [24] S. Y. Feng, V. Gangal, D. Kang, T. Mitamura, and E. Hovy,
+                                                                                          ‘‘GenAug: Data augmentation for finetuning text generators,’’ 2020,
+REFERENCES                                                                                arXiv:2010.01794.
+                                                                                     [25] P. Liu, X. Wang, C. Xiang, and W. Meng, ‘‘A survey of text data
+  [1] K. He, X. Zhang, S. Ren, and J. Sun, ‘‘Deep residual learning for
+                                                                                          augmentation,’’ in Proc. Int. Conf. Comput. Commun. Netw. Secur.
+      image recognition,’’ in Proc. IEEE Conf. Comput. Vis. Pattern Recognit.
+                                                                                          (CCNS), Aug. 2020, pp. 191–195.
+      (CVPR), Jun. 2016, pp. 770–778.
+  [2] A. Krizhevsky, I. Sutskever, and G. Hinton, ‘‘Imagenet classification with     [26] C. Shorten, T. M. Khoshgoftaar, and B. Furht, ‘‘Text data augmentation
+      deep convolutional neural networks,’’ in Proc. Adv. Neural Inf. Process.            for deep learning,’’ J. Big Data, vol. 8, no. 1, pp. 1–34, Dec. 2021.
+      Syst., 2012, pp. 1–11.                                                         [27] M. Bayer, M.-A. Kaufhold, and C. Reuter, ‘‘A survey on data
+  [3] K. Simonyan and A. Zisserman, ‘‘Very deep convolutional networks for                augmentation for text classification,’’ ACM Comput. Surveys, vol. 55,
+      large-scale image recognition,’’ 2014, arXiv:1409.1556.                             no. 7, pp. 1–39, Jul. 2023.
+  [4] A. M. Roy, J. Bhaduri, T. Kumar, and K. Raj, ‘‘WilDect-YOLO: An                [28] S. Y. Feng, V. Gangal, J. Wei, S. Chandar, S. Vosoughi, T. Mitamura,
+      efficient and robust computer vision-based accurate object localization             and E. Hovy, ‘‘A survey of data augmentation approaches for NLP,’’ in
+      model for automated endangered wildlife detection,’’ Ecol. Informat.,               Findings of The Association for Computational Linguistics: ACL-IJCNLP
+      vol. 75, Jul. 2023, Art. no. 101919.                                                2021. Association for Computational Linguistics, 2021, pp. 968–988.
+  [5] K. He, G. Gkioxari, P. Dollár, and R. Girshick, ‘‘Mask R-CNN,’’ in Proc.            [Online]. Available: https://aclanthology.org/2021.findings-acl.84/
+      IEEE Int. Conf. Comput. Vis. (ICCV), Oct. 2017, pp. 2980–2988.                 [29] Q. Zhu, L. Fan, and N. Weng, ‘‘Advancements in point cloud data
+  [6] R. Girshick, J. Donahue, T. Darrell, and J. Malik, ‘‘Rich feature                   augmentation for deep learning: A survey,’’ Pattern Recognit., vol. 153,
+      hierarchies for accurate object detection and semantic segmentation,’’ in           Sep. 2024, Art. no. 110532.
+      Proc. IEEE Conf. Comput. Vis. Pattern Recognit., Jun. 2014, pp. 580–587.       [30] A. Dosovitskiy, L. Beyer, A. Kolesnikov, D. Weissenborn, X. Zhai,
+  [7] J. Kuruvilla, D. Ukumaran, A. Sankar, and S. Joy, ‘‘A review on image               T. Unterthiner, M. Dehghani, M. Minderer, G. Heigold, S. Gelly,
+      processing and image segmentation,’’ in Proc. Int. Conf. Data Mining and            J. Uszkoreit, and N. Houlsby, ‘‘An image is worth 16×16 words:
+      Adv. Comput. (SAPIENCE), 2016, pp. 198–203.                                         Transformers for image recognition at scale,’’ 2020, arXiv:2010.11929.
+  [8] V. Lempitsky, P. Kohli, C. Rother, and T. Sharp, ‘‘Image segmentation          [31] L. Perez and J. Wang, ‘‘The effectiveness of data augmentation in image
+      with a bounding box prior,’’ in Proc. IEEE 12th Int. Conf. Comput. Vis.,            classification using deep learning,’’ 2017, arXiv:1712.04621.
+      Sep. 2009, pp. 277–284.                                                        [32] X. Wang, K. Wang, and S. Lian, ‘‘A survey on face data augmentation
+  [9] J. Liew, Y. Wei, W. Xiong, S.-H. Ong, and J. Feng, ‘‘Regional interactive           for the training of deep neural networks,’’ Neural Comput. Appl., vol. 32,
+      image segmentation networks,’’ in Proc. IEEE Int. Conf. Comput. Vis.                no. 19, pp. 15503–15531, Oct. 2020.
+      (ICCV), Oct. 2017, pp. 2746–2754.                                              [33] C. Khosla and B. S. Saini, ‘‘Enhancing performance of deep learning
+ [10] X. Liu, Z. Deng, and Y. Yang, ‘‘Recent progress in semantic image                   models with different data augmentation techniques: A survey,’’ in Proc.
+      segmentation,’’ Artif. Intell. Rev., vol. 52, no. 2, pp. 1089–1106,                 Int. Conf. Intell. Eng. Manage. (ICIEM), Jun. 2020, pp. 79–85.
+      Aug. 2019.                                                                     [34] S. Yang, W. Xiao, M. Zhang, S. Guo, J. Zhao, and F. Shen, ‘‘Image data
+ [11] C. Shorten and T. M. Khoshgoftaar, ‘‘A survey on image data                         augmentation for deep learning: A survey,’’ 2022, arXiv:2204.08610.
+      augmentation for deep learning,’’ J. Big Data, vol. 6, no. 1, pp. 1–48,        [35] M. Xu, S. Yoon, A. Fuentes, and D. S. Park, ‘‘A comprehensive survey
+      Dec. 2019.                                                                          of image augmentation techniques for deep learning,’’ Pattern Recognit.,
+ [12] O. Russakovsky, J. Deng, H. Su, J. Krause, S. Satheesh, S. Ma, Z. Huang,            vol. 137, May 2023, Art. no. 109347.
+      A. Karpathy, A. Khosla, M. Bernstein, A. C. Berg, and L. Fei-Fei,              [36] A. Mumuni and F. Mumuni, ‘‘Data augmentation: A comprehensive
+      ‘‘ImageNet large scale visual recognition challenge,’’ Int. J. Comput. Vis.,        survey of modern approaches,’’ Array, vol. 4, May 2022, Art. no. 100258.
+      vol. 115, no. 3, pp. 211–252, Dec. 2015.                                       [37] X. Su, ‘‘A survey on data augmentation methods based on GAN in
+ [13] T. Kumar, J. Park, M. S. Ali, A. F. M. S. Uddin, J. H. Ko, and S.-H. Bae,           computer vision,’’ in Proc. Int. Conf. Natural Comput., Fuzzy Syst. Knowl.
+      ‘‘Binary-classifiers-enabled filters for semi-supervised learning,’’ IEEE           Discovery, 2020, pp. 852–865.
+      Access, vol. 9, pp. 167663–167673, 2021.                                       [38] F. Yue, C. Zhang, M. Yuan, C. Xu, and Y. Song, ‘‘Survey of image
+ [14] J. Deng, W. Dong, R. Socher, L.-J. Li, K. Li, and L. Fei-Fei, ‘‘ImageNet:           augmentation based on generative adversarial network,’’ J. Phys. Conf.
+      A large-scale hierarchical image database,’’ in Proc. IEEE Conf. Comput.            Ser., vol. 2203, no. 1, Feb. 2022, Art. no. 012052.
+      Vis. Pattern Recognit., Jun. 2009, pp. 248–255.                                [39] F. Garcea, A. Serra, F. Lamberti, and L. Morra, ‘‘Data augmentation for
+ [15] S. Yun, D. Han, S. Chun, S. J. Oh, Y. Yoo, and J. Choe, ‘‘CutMix:                   medical imaging: A systematic literature review,’’ Comput. Biol. Med.,
+      Regularization strategy to train strong classifiers with localizable                vol. 152, Jan. 2023, Art. no. 106391.
+      features,’’ in Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV), Oct. 2019,       [40] L. Deng, ‘‘The mnist database of handwritten digit images for machine
+      pp. 6022–6031.                                                                      learning research,’’ IEEE Signal Process. Mag., vol. 29, pp. 141–142,
+ [16] D. Hendrycks, K. Zhao, S. Basart, J. Steinhardt, and D. Song, ‘‘Natural             May 2012.
+      adversarial examples,’’ in Proc. IEEE/CVF Conf. Comput. Vis. Pattern           [41] T. DeVries and G. W. Taylor, ‘‘Improved regularization of convolutional
+      Recognit. (CVPR), Jun. 2021, pp. 15257–15266.                                       neural networks with cutout,’’ 2017, arXiv:1708.04552.
+
+VOLUME 12, 2024                                                                                                                                            187567
+                                                            T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+[42] Z. Zhong, L. Zheng, G. Kang, S. Li, and Y. Yang, ‘‘Random                      [66] C. Summers and M. J. Dinneen, ‘‘Improved mixed-example data
+     erasing data augmentation,’’ in Proc. AAAI Conf. Artif. Intell., 2020,              augmentation,’’ in Proc. IEEE Winter Conf. Appl. Comput. Vis. (WACV),
+     pp. 13001–13008.                                                                    Jan. 2019, pp. 1262–1270.
+[43] K. Kumar Singh, H. Yu, A. Sarmasi, G. Pradeep, and Y. Jae Lee,                 [67] R. Takahashi, T. Matsubara, and K. Uehara, ‘‘Ricap: Random image
+     ‘‘Hide-and-seek: A data augmentation technique for weakly-supervised                cropping and patching data augmentation for deep CNNs,’’ in Proc. Asian
+     localization and beyond,’’ 2018, arXiv:1811.02545.                                  Conf. Mach. Learn., 2018, pp. 786–798.
+[44] P. Chen, S. Liu, H. Zhao, X. Wang, and J. Jia, ‘‘GridMask data                 [68] J. Yoo, N. Ahn, and K.-A. Sohn, ‘‘Rethinking data augmentation for
+     augmentation,’’ 2020, arXiv:2001.04086.                                             image super-resolution: A comprehensive analysis and a new strategy,’’
+[45] Y. Kim, A. F. M. S. Uddin, and S.-H. Bae, ‘‘Local augment: Utilizing local          in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR),
+     bias property of convolutional neural networks for data augmentation,’’             Jun. 2020, pp. 8372–8381.
+     IEEE Access, vol. 9, pp. 15191–15199, 2021.                                    [69] J. Qin, J. Fang, Q. Zhang, W. Liu, X. Wang, and X. Wang, ‘‘ResizeMix:
+[46] J.-W. Seo, H.-G. Jung, and S.-W. Lee, ‘‘Self-augmentation: Generalizing             Mixing data with preserved object information and true labels,’’ 2020,
+     deep networks to unseen classes for few-shot learning,’’ Neural Netw.,              arXiv:2012.11101.
+     vol. 138, pp. 140–149, Jun. 2021.                                              [70] V. Olsson, W. Tranheden, J. Pinto, and L. Svensson, ‘‘ClassMix:
+[47] J. Choi, C. Lee, D. Lee, and H. Jung, ‘‘SalfMix: A novel single image-              Segmentation-based data augmentation for semi-supervised learning,’’
+     based data augmentation technique using a saliency map,’’ Sensors,                  in Proc. IEEE Winter Conf. Appl. Comput. Vis. (WACV), Jan. 2021,
+     vol. 21, no. 24, p. 8444, Dec. 2021.                                                pp. 1368–1377.
+[48] C. Gong, D. Wang, M. Li, V. Chandra, and Q. Liu, ‘‘KeepAugment:                [71] Y. Su, R. Sun, G. Lin, and Q. Wu, ‘‘Context decoupling augmentation
+     A simple information-preserving data augmentation approach,’’ in Proc.              for weakly supervised semantic segmentation,’’ in Proc. IEEE/CVF Int.
+     IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR), Jun. 2021,                    Conf. Comput. Vis. (ICCV), Oct. 2021, pp. 6984–6994.
+     pp. 1055–1064.                                                                 [72] J. Zhang, Y. Zhang, and X. Xu, ‘‘ObjectAug: Object-level data
+[49] J. Han, P. Fang, W. Li, J. Hong, M. Ali Armin, I. Reid, L. Petersson, and           augmentation for semantic image segmentation,’’ in Proc. Int. Joint Conf.
+     H. Li, ‘‘You only cut once: Boosting data augmentation with a single cut,’’         Neural Netw. (IJCNN), Jul. 2021, pp. 1–8.
+     2022, arXiv:2201.12078.                                                        [73] E. D. Cubuk, B. Zoph, D. Mané, V. Vasudevan, and Q. V. Le,
+[50] T. Xie, X. Cheng, X. Wang, M. Liu, J. Deng, T. Zhou, and M. Liu, ‘‘Cut-             ‘‘AutoAugment: Learning augmentation strategies from data,’’ in Proc.
+     thumbnail: A novel data augmentation for convolutional neural network,’’            IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR), Jun. 2019,
+     in Proc. 29th ACM Int. Conf. Multimedia, 2021, pp. 1627–1635.                       pp. 113–123.
+[51] J. Lemley, S. Bazrafkan, and P. Corcoran, ‘‘Smart augmentation                 [74] R. Hataya, J. Zdenek, K. Yoshizoe, and H. Nakayama, ‘‘Faster AutoAug-
+     learning an optimal data augmentation strategy,’’ IEEE Access, vol. 5,              ment: Learning augmentation strategies using backpropagation,’’ in Proc.
+     pp. 5858–5869, 2017.                                                                Eur. Conf. Comput. Vis., 2020, pp. 1–16.
+[52] H. Zhang, M. Cisse, Y. N. Dauphin, and D. Lopez-Paz, ‘‘Mixup: Beyond           [75] M. Laskin, K. Lee, A. Stooke, L. Pinto, P. Abbeel, and A. Srinivas,
+     empirical risk minimization,’’ 2017, arXiv:1710.09412.                              ‘‘Reinforcement learning with augmented data,’’ in Proc. Adv. Neural Inf.
+[53] A. F. M. Shahab Uddin, M. Sirazam Monira, W. Shin, T. Chung, and                    Process. Syst., 2020, pp. 19884–19895.
+     S.-H. Bae, ‘‘SaliencyMix: A saliency guided data augmentation strategy         [76] S. Lin, T. Yu, R. Feng, X. Li, X. Jin, and Z. Chen, ‘‘Local patch
+     for better regularization,’’ 2020, arXiv:2006.01791.                                AutoAugment with multi-agent collaboration,’’ 2021, arXiv:2103.11099.
+[54] T. Kumar, A. Mileo, R. Brennan, and M. Bendechache, ‘‘RSMDA:                   [77] E. D. Cubuk, B. Zoph, J. Shlens, and Q. V. Le, ‘‘Randaugment: Practical
+     Random slices mixing data augmentation,’’ Appl. Sci., vol. 13, no. 3,               automated data augmentation with a reduced search space,’’ in Proc.
+     p. 1711, Jan. 2023.                                                                 IEEE/CVF Conf. Comput. Vis. Pattern Recognit. Workshops (CVPRW),
+[55] J. H. Kim, W. Choo, and H. O. Song, ‘‘Puzzle mix: Exploiting saliency               Jun. 2020, pp. 3008–3017.
+     and local statistics for optimal mixup,’’ in Proc. Int. Conf. Mach. Learn.,    [78] B. Zoph, E. D. Cubuk, G. Ghiasi, T. Y. Lin, J. Shlens, and Q. Le,
+     2020, pp. 5275–5285.                                                                ‘‘Learning data augmentation strategies for object detection,’’ in Proc.
+[56] S. Huang, X. Wang, and D. Tao, ‘‘Snapmix: Semantically proportional                 Eur. Conf. Comput. Vis., 2020, pp. 566–583.
+     mixing for augmenting fine-grained data,’’ in Proc. AAAI Conf. Artif.          [79] Y. Chen, Y. Li, T. Kong, L. Qi, R. Chu, L. Li, and J. Jia, ‘‘Scale-aware
+     Intell., 2021, pp. 1628–1636.                                                       automatic augmentation for object detection,’’ in Proc. IEEE/CVF Conf.
+[57] E. Harris, A. Marcu, M. Painter, M. Niranjan, A. Prugel-Bennett, and                Comput. Vis. Pattern Recognit. (CVPR), Jun. 2021, pp. 9558–9567.
+     J. Hare, ‘‘FMix: Enhancing mixed sample data augmentation,’’ 2020,             [80] S. Mehta, S. Naderiparizi, F. Faghri, M. Horton, L. Chen, A. Farhadi,
+     arXiv:2002.12047.                                                                   O. Tuzel, and M. Rastegari, ‘‘RangeAugment: Efficient online augmen-
+[58] A. Ramé, R. Sun, and M. Cord, ‘‘MixMo: Mixing multiple inputs for                   tation with range learning,’’ 2022, arXiv:2212.10553.
+     multiple outputs via deep subnetworks,’’ in Proc. IEEE/CVF Int. Conf.          [81] S. Behpour, K. M. Kitani, and B. D. Ziebart, ‘‘ADA: Adversarial data
+     Comput. Vis. (ICCV), Oct. 2021, pp. 803–813.                                        augmentation for object detection,’’ in Proc. IEEE Winter Conf. Appl.
+[59] M. Hong, J. Choi, and G. Kim, ‘‘StyleMix: Separating content and style              Comput. Vis. (WACV), Jan. 2019, pp. 1243–1252.
+     for enhanced data augmentation,’’ in Proc. IEEE/CVF Conf. Comput. Vis.         [82] J. Guo and S. Gould, ‘‘Deep CNN ensemble with data augmentation for
+     Pattern Recognit. (CVPR), Jun. 2021, pp. 14857–14865.                               object detection,’’ 2015, arXiv:1506.07224.
+[60] X. Liu, F. Shen, J. Zhao, and C. Nie, ‘‘RandoMix: A mixed sam-                 [83] X. Chen, C. Xie, M. Tan, L. Zhang, C.-J. Hsieh, and B. Gong,
+     ple data augmentation method with multiple mixed modes,’’ 2022,                     ‘‘Robust and accurate object detection via adversarial learning,’’ in Proc.
+     arXiv:2205.08728.                                                                   IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR), Jun. 2021,
+[61] D. Berthelot, N. Carlini, I. Goodfellow, N. Papernot, A. Oliver, and                pp. 16617–16626.
+     C. A. Raffelaffel, ‘‘Mixmatch: A holistic approach to semi-supervised          [84] K. Wang, B. Fang, J. Qian, S. Yang, X. Zhou, and J. Zhou, ‘‘Perspective
+     learning,’’ in Proc. Adv. Neural Inf. Process. Syst., 2019, pp. 1–23.               transformation data augmentation for object detection,’’ IEEE Access,
+[62] D. Berthelot, N. Carlini, E. D. Cubuk, A. Kurakin, K. Sohn, H. Zhang,               vol. 8, pp. 4935–4943, 2020.
+     and C. Raffel, ‘‘ReMixMatch: Semi-supervised learning with distribution        [85] X. Zhang, Z. Wang, D. Liu, Q. Lin, and Q. Ling, ‘‘Deep adversarial data
+     alignment and augmentation anchoring,’’ 2019, arXiv:1911.09785.                     augmentation for extremely low data regimes,’’ IEEE Trans. Circuits Syst.
+[63] K. Sohn, D. Berthelot, N. Carlini, Z. Zhang, H. Zhang, C. A. Raffel,                Video Technol., vol. 31, no. 1, pp. 15–28, Jan. 2021.
+     E. D. Cubuk, A. Kurakin, and C. L. Li, ‘‘Fixmatch: Simplifying semi-           [86] M. Everingham, L. Van Gool, C. Williams, J. Winn,
+     supervised learning with consistency and confidence,’’ in Proc. Adv.                and A. Zisserman. (2007). The PASCAL Visual Object
+     Neural Inf. Process. Syst., 2020, pp. 596–608.                                      Classes      Challenge.    [Online].    Available:    http://www.pascal-
+[64] D. Hendrycks, N. Mu, E. D. Cubuk, B. Zoph, J. Gilmer, and                           network.org/challenges/VOC/voc2007/workshop/index.html
+     B. Lakshminarayanan, ‘‘AugMix: A simple data processing method to              [87] M. Everingham, L. Van Gool, C. Williams, J. Winn,
+     improve robustness and uncertainty,’’ 2019, arXiv:1912.02781.                       and A. Zisserman. (2012). The PASCAL Visual Object
+[65] G. Ghiasi, Y. Cui, A. Srinivas, R. Qian, T.-Y. Lin, E. D. Cubuk, Q. V. Le,          Classes      Challenge.    [Online].    Available:    http://www.pascal-
+     and B. Zoph, ‘‘Simple copy-paste is a strong data augmentation method               network.org/challenges/VOC/voc2012/workshop/index.html
+     for instance segmentation,’’ in Proc. IEEE/CVF Conf. Comput. Vis.              [88] T. Lin, ‘‘Microsoft COCO: Common objects in context,’’ in Proc. Eur.
+     Pattern Recognit. (CVPR), Jun. 2021, pp. 2917–2927.                                 Conf. Comput. Vis., 2014, pp. 740–755.
+
+187568                                                                                                                                             VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+ [89] M. Everingham, L. Van Gool, C. K. I. Williams, J. Winn, and A.                 [114] J. Yuan, Y. Liu, C. Shen, Z. Wang, and H. Li, ‘‘A simple baseline for
+      Zisserman, ‘‘The Pascal visual object classes (VOC) challenge,’’ Int. J.             semi-supervised semantic segmentation with strong data augmentation,’’
+      Comput. Vis., vol. 88, no. 2, pp. 303–338, Jun. 2010.                                in Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV), Oct. 2021,
+ [90] Y. Netzer, T. Wang, A. Coates, A. Bissacco, B. Wu, and A. Y. Ng,                     pp. 8209–8218.
+      ‘‘Reading digits in natural images with unsupervised feature learning,’’ in    [115] Z. Zhang, X. Zhang, C. Peng, X. Xue, and J. Sun, ‘‘Exfuse: Enhancing
+      Proc. NIPS Workshop Deep Learn. Unsupervised Feature Learn., 2011,                   feature fusion for semantic segmentation,’’ in Proc. Eur. Conf. Comput.
+      p. 4.                                                                                Vis. (ECCV), 2018, pp. 269–284.
+ [91] A. Krizhevsky and G. Hinton, Learning Multiple Layers of Features From         [116] B. Zoph, G. Ghiasi, T. Y. Lin, Y. Cui, H. Liu, E. D. Cubuk, and Q. Le,
+      Tiny Images. Princeton, NJ, USA: Citeseer, 2009.                                     ‘‘Rethinking pre-training and self-training,’’ in Proc. Adv. Neural Inf.
+ [92] S. Lim, I. Kim, T. Kim, C. Kim, and S. Kim, ‘‘Fast auto augment,’’ in                Process. Syst., 2020, pp. 3833–3845.
+      Proc. Adv. Neural Inf. Process. Syst., 2019, pp. 1–26.                         [117] P. Pawara, E. Okafor, L. Schomaker, and M. Wiering, ‘‘Data augmentation
+ [93] C. W. Kuo, C. Y. Ma, J. B. Huang, and Z. Kira, ‘‘Featmatch: Feature-                 for plant classification,’’ in Proc. Int. Conf. Adv. Concepts Intell. Vis. Syst.,
+      based augmentation for semi-supervised learning,’’ in Proc. Eur. Conf.               2017, pp. 615–626.
+      Comput. Vis., 2020, pp. 479–495.                                               [118] T. Miyato, S.-I. Maeda, M. Koyama, and S. Ishii, ‘‘Virtual adversarial
+ [94] T. DeVries and G. W. Taylor, ‘‘Dataset augmentation in feature space,’’              training: A regularization method for supervised and semi-supervised
+      2017, arXiv:1702.05538.                                                              learning,’’ IEEE Trans. Pattern Anal. Mach. Intell., vol. 41, no. 8,
+ [95] P. Chu, X. Bian, S. Liu, and H. Ling, ‘‘Feature space augmentation for               pp. 1979–1993, Aug. 2019.
+      long-tailed data,’’ in Proc. Eur. Conf. Comput. Vis., 2020, pp. 694–710.       [119] A. Tarvainen and H. Valpola, ‘‘Mean teachers are better role models:
+ [96] R. Volpi, P. Morerio, S. Savarese, and V. Murino, ‘‘Adversar-                        Weight-averaged consistency targets improve semi-supervised deep
+      ial feature augmentation for unsupervised domain adaptation,’’ in                    learning results,’’ in Proc. Adv. Neural Inf. Process. Syst., 2017,
+      Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit., Jun. 2018,                      pp. 11–16.
+      pp. 5495–5504.                                                                 [120] Y. Chen, X. Zhu, and S. Gong, ‘‘Semi-supervised deep learning with
+ [97] S. C. Wong, A. Gatt, V. Stamatescu, and M. D. McDonnell, ‘‘Under-                    memory,’’ in Proc. Eur. Conf. Comput. Vis. (ECCV), 2018, pp. 268–283.
+      standing data augmentation for classification: When to warp?’’ in Proc.        [121] S. Qiao, W. Shen, Z. Zhang, B. Wang, and A. Yuille, ‘‘Deep co-training
+      Int. Conf. Digit. Image Computing: Techn. Appl. (DICTA), Nov. 2016,                  for semi-supervised image recognition,’’ in Proc. Eur. Conf. Comput. Vis.,
+      pp. 1–6.                                                                             2018, pp. 135–152.
+ [98] X. Zheng, T. Chalasani, K. Ghosal, S. Lutz, and A. Smolic, ‘‘STaDA:            [122] B. Athiwaratkun, M. Finzi, P. Izmailov, and A. Gordon Wilson, ‘‘There
+      Style transfer as data augmentation,’’ 2019, arXiv:1909.01056.                       are many consistent explanations of unlabeled data: Why you should
+ [99] L. Fei-Fei, R. Fergus, and P. Perona, ‘‘One-shot learning of object                  average,’’ 2018, arXiv:1806.05594.
+      categories,’’ IEEE Trans. Pattern Anal. Mach. Intell., vol. 28, no. 4,         [123] V. Verma, K. Kawaguchi, A. Lamb, J. Kannala, A. Solin, Y. Bengio, and
+      pp. 594–611, Apr. 2006.                                                              D. Lopez-Paz, ‘‘Interpolation consistency training for semi-supervised
+[100] G. Griffin, A. Holub, and P. Perona, Caltech-256 Object Category                     learning,’’ 2019, arXiv:1903.03825.
+      Dataset. Berkeley, CA, USA: Univ. of California Press, 2007.                   [124] A. Iscen, G. Tolias, Y. Avrithis, and O. Chum, ‘‘Label propagation for
+[101] P. T. G. Jackson, A. A. Abarghouei, S. Bonner, T. P. Breckon,                        deep semi-supervised learning,’’ in Proc. IEEE/CVF Conf. Comput. Vis.
+      and B. Obara, ‘‘Style augmentation: Data augmentation via style                      Pattern Recognit. (CVPR), Jun. 2019, pp. 5065–5074.
+      randomization,’’ in Proc. CVPR Workshops, 2019, pp. 10–11.                     [125] Y. Luo, J. Zhu, M. Li, Y. Ren, and B. Zhang, ‘‘Smooth neighbors on
+[102] P. A. Cicalese, A. Mobiny, P. Yuan, J. Becker, C. Mohan, and                         teacher graphs for semi-supervised learning,’’ in Proc. IEEE/CVF Conf.
+      H. V. Nguyen, ‘‘StyPath: Style-transfer data augmentation for robust                 Comput. Vis. Pattern Recognit., Jun. 2018, pp. 8896–8905.
+      histology image classification,’’ in Proc. Int. Conf. Med. Image Comput.       [126] E. Arazo, D. Ortego, P. Albert, N. E. O’Connor, and K. McGuinness,
+      Comput.-Assist. Intervent, 2020, pp. 351–361.                                        ‘‘Pseudo-labeling and confirmation bias in deep semi-supervised learn-
+[103] L. A. Gatys, A. S. Ecker, and M. Bethge, ‘‘A neural algorithm of artistic            ing,’’ in Proc. Int. Joint Conf. Neural Netw. (IJCNN), Jul. 2020, pp. 1–8.
+      style,’’ 2015, arXiv:1508.06576.                                               [127] M. Sajjadi, M. Javanmardi, and T. Tasdizen, ‘‘Regularization with
+[104] A. Toker, M. Eisenberger, D. Cremers, and L. Leal-Taixé, ‘‘SatSynth:                 stochastic transformations and perturbations for deep semi-supervised
+      Augmenting image-mask pairs through diffusion models for aerial                      learning,’’ in Proc. Adv. Neural Inf. Process. Syst., 2016, pp. 1–26.
+      semantic segmentation,’’ 2024, arXiv:2403.16605.                               [128] D. Lee, ‘‘Pseudo-label: The simple and efficient semi-supervised learning
+[105] K. Islam, M. Zaigham Zaheer, A. Mahmood, and K. Nandakumar, ‘‘Dif-                   method for deep neural networks,’’ in Proc. Workshop Challenges
+      fuseMix: Label-preserving data augmentation with diffusion models,’’                 Represent. Learn., 2013, p. 896.
+      2024, arXiv:2405.14881.                                                        [129] B. Kim, J. Choo, Y.-D. Kwon, S. Joe, S. Min, and Y. Gwon,
+[106] Y. Tian, L. Fan, P. Isola, H. Chang, and D. Krishnan, ‘‘Stablerep:                   ‘‘SelfMatch: Combining contrastive self-supervision and consistency for
+      Synthetic images from text-to-image models make strong visual rep-                   semi-supervised learning,’’ 2021, arXiv:2101.06480.
+      resentation learners,’’ in Proc. Adv. Neural Inf. Process. Syst., 2024,        [130] T. Kumar, J. Park, M. S. Ali, A. F. M. Uddin, and S. H. Bae, ‘‘Class
+      pp. 1–16.                                                                            specific autoencoders enhance sample diversity,’’ J. Broadcast Eng.,
+[107] B. Trabucco, K. Doherty, M. Gurinas, and R. Salakhutdinov, ‘‘Effective               vol. 26, pp. 844–854, Jun. 2021.
+      data augmentation with diffusion models,’’ 2023, arXiv:2302.07944.             [131] S. Laine and T. Aila, ‘‘Temporal ensembling for semi-supervised
+[108] Z. Wang, L. Wei, T. Wang, H. Chen, Y. Hao, X. Wang, X. He, and Q. Tian,              learning,’’ 2016, arXiv:1610.02242.
+      ‘‘Enhance image classification via inter-class image mixup with diffusion      [132] J. Jackson and J. Schulman, ‘‘Semi-supervised learning by label gradient
+      model,’’ 2024, arXiv:2403.19600.                                                     alignment,’’ 2019, arXiv:1902.02336.
+[109] T. Chen, S. Kornblith, M. Norouzi, and G. Hinton, ‘‘A simple framework         [133] A. Rasmus, M. Berglund, M. Honkala, H. Valpola, and T. Raiko, ‘‘Semi-
+      for contrastive learning of visual representations,’’ in Proc. Int. Conf.            supervised learning with ladder networks,’’ in Proc. Adv. Neural Inf.
+      Mach. Learn., 2020, pp. 1597–1607.                                                   Process. Syst., 2015, pp. 1–22.
+[110] S. Azizi, S. Kornblith, C. Saharia, M. Norouzi, and D. J. Fleet, ‘‘Synthetic   [134] S. Ren, ‘‘Faster R-CNN: Towards real-time object detection with region
+      data from diffusion models improves ImageNet classification,’’ 2023,                 proposal networks,’’ in Proc. Adv. In Neural Inf. Process. Syst., 2015,
+      arXiv:2304.08466.                                                                    pp. 1–17.
+[111] J. Liu, B. Liu, H. Zhou, H. Li, and Y. Liu, ‘‘Tokenmix: Rethinking image       [135] K. Duan, S. Bai, L. Xie, H. Qi, Q. Huang, and Q. Tian, ‘‘CenterNet:
+      mixing for data augmentation in vision transformers,’’ in Proc. Eur. Conf.           Keypoint triplets for object detection,’’ in Proc. IEEE/CVF Int. Conf.
+      Comput. Vis., 2022, pp. 455–471.                                                     Comput. Vis. (ICCV), Oct. 2019, pp. 6568–6577.
+[112] H. Xiao, W. Zheng, Z. Zhu, J. Zhou, and J. Lu, ‘‘Token-label alignment for     [136] T.-Y. Lin, P. Goyal, R. Girshick, K. He, and P. Dollár, ‘‘Focal loss for
+      vision transformers,’’ in Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV),             dense object detection,’’ in Proc. IEEE Int. Conf. Comput. Vis. (ICCV),
+      vol. 34, Oct. 2023, pp. 5472–5481.                                                   Oct. 2017, pp. 2999–3007.
+[113] A. Radford, J. W. Kim, C. Hallacy, A. Goh, and S. Sastry, ‘‘Learning           [137] N. Hernandez-Cruz, D. Cato, and J. Favela, ‘‘Neural style transfer as data
+      transferable visual models from natural language supervision,’’ in Proc.             augmentation for improving COVID-19 diagnosis classification,’’ Social
+      Int. Conf. Mach. Learn., 2021, pp. 8748–8763.                                        Netw. Comput. Sci., vol. 2, no. 5, pp. 1–12, Sep. 2021.
+
+VOLUME 12, 2024                                                                                                                                                    187569
+                                                             T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+[138] G. Ghiasi, T. Y. Lin, and Q. V. Le, ‘‘Dropblock: A regularization method      [164] S. Ioffe and C. Szegedy, ‘‘Batch normalization: Accelerating deep
+      for convolutional networks,’’ in Proc. Adv. Neural Inf. Process. Syst.,             network training by reducing internal covariate shift,’’ in Proc. Int. Conf.
+      2018, pp. 1–26.                                                                     Mach. Learn., 2015, pp. 448–456.
+[139] Z. Zhang, T. He, H. Zhang, Z. Zhang, J. Xie, and M. Li, ‘‘Bag of freebies     [165] G. Bravo-Rocca, P. Liu, J. Guitart, A. Dholakia, D. Ellison, and M. Hodak,
+      for training object detection neural networks,’’ 2019, arXiv:1902.04103.            ‘‘Human-in-the-loop online multi-agent approach to increase trustworthi-
+[140] H. Wang, Q. Wang, F. Yang, W. Zhang, and W. Zuo, ‘‘Data augmentation                ness in ML models through trust scores and data augmentation,’’ 2022,
+      for object detection via progressive and selective instance-switching,’’            arXiv:2204.14255.
+      2019, arXiv:1906.00358.                                                       [166] A. Halevy, P. Norvig, and F. Pereira, ‘‘The unreasonable effectiveness of
+[141] Y. Chen, P. Zhang, Z. Li, Y. Li, X. Zhang, L. Qi, J. Sun, and J. Jia,               data,’’ IEEE Intell. Syst., vol. 24, no. 2, pp. 8–12, Mar. 2009.
+      ‘‘Dynamic scale training for object detection,’’ 2020, arXiv:2004.12432.      [167] C. Sun, A. Shrivastava, S. Singh, and A. Gupta, ‘‘Revisiting unreasonable
+[142] H.-S. Fang, J. Sun, R. Wang, M. Gou, Y.-L. Li, and C. Lu, ‘‘InstaBoost:             effectiveness of data in deep learning era,’’ in Proc. IEEE Int. Conf.
+      Boosting instance segmentation via probability map guided copy-                     Comput. Vis. (ICCV), Oct. 2017, pp. 843–852.
+      pasting,’’ in Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV), Oct. 2019,       [168] S. Xie, H. Lin, and Y. Liu, ‘‘Semi-supervised extractive speech sum-
+      pp. 682–691.                                                                        marization via co-training algorithm,’’ in Proc. Interspeech, Sep. 2010,
+[143] B. Singh and L. S. Davis, ‘‘An analysis of scale invariance in                      pp. 2522–2525.
+      object detection–SNIP,’’ in Proc. IEEE/CVF Conf. Comput. Vis. Pattern         [169] D. Pathak, P. Krähenbuhl, and T. Darrell, ‘‘Constrained convolutional
+      Recognit., Jun. 2018, pp. 3578–3587.                                                neural networks for weakly supervised segmentation,’’ in Proc. IEEE Int.
+[144] B. Singh, M. Najibi, and L. S. Davis, ‘‘Sniper: Efficient multi-scale               Conf. Comput. Vis. (ICCV), Dec. 2015, pp. 1796–1804.
+      training,’’ in Proc. Adv. Neural Inf. Process. Syst., 2018, pp. 1–26.         [170] A. Kolesnikov and C. Lampert, ‘‘Seed, expand and constrain: Three
+[145] R. Girshick, ‘‘Fast R-CNN,’’ in Proc. IEEE Int. Conf. Comput. Vis.                  principles for weakly-supervised image segmentation,’’ in Proc. Eur.
+      (ICCV), Dec. 2015, pp. 1440–1448.                                                   Conf. Comput. Vis., 2016, pp. 695–711.
+[146] X. Wang, A. Shrivastava, and A. Gupta, ‘‘A-Fast-RCNN: Hard positive           [171] Y. Wei, X. Liang, Y. Chen, X. Shen, M.-M. Cheng, J. Feng, Y. Zhao, and
+      generation via adversary for object detection,’’ in Proc. IEEE Conf.                S. Yan, ‘‘STC: A simple to complex framework for weakly-supervised
+      Comput. Vis. Pattern Recognit. (CVPR), Jul. 2017, pp. 3039–3048.                    semantic segmentation,’’ IEEE Trans. Pattern Anal. Mach. Intell., vol. 39,
+[147] W. Liu, D. Anguelov, D. Erhan, and C. Szegedy, ‘‘SSD: Single shot                   no. 11, pp. 2314–2320, Nov. 2017.
+      multibox detector,’’ in Proc. Eur. Conf. Comput. Vis., 2016, pp. 21–37.       [172] Y. Wei, J. Feng, X. Liang, M.-M. Cheng, Y. Zhao, and S. Yan,
+[148] Y. Wu, A. Kirillov, F. Massa, W. Lo, and R. Girshick. (2019). Detectron2.           ‘‘Object region mining with adversarial erasing: A simple classification
+      [Online]. Available: https://github.com/facebookresearch/detectron2                 to semantic segmentation approach,’’ in Proc. IEEE Conf. Comput. Vis.
+[149] Y. Li, G. Hu, Y. Wang, T. Hospedales, N. M. Robertson, and                          Pattern Recognit. (CVPR), Jul. 2017, pp. 6488–6496.
+      Y. Yang, ‘‘DADA: Differentiable automatic data augmentation,’’ 2020,          [173] A. Chaudhry, P. K. Dokania, and P. H. S. Torr, ‘‘Discovering class-
+      arXiv:2003.03780.                                                                   specific pixels for weakly-supervised semantic segmentation,’’ 2017,
+[150] W.-C. Hung, Y.-H. Tsai, Y.-T. Liou, Y.-Y. Lin, and M.-H. Yang,                      arXiv:1707.05821.
+      ‘‘Adversarial learning for semi-supervised semantic segmentation,’’           [174] Y. Wei, H. Xiao, H. Shi, Z. Jie, J. Feng, and T. S. Huang, ‘‘Revisiting
+      2018, arXiv:1802.07934.                                                             dilated convolution: A simple approach for weakly- and semi-supervised
+[151] S. Mittal, M. Tatarchenko, and T. Brox, ‘‘Semi-supervised semantic                  semantic segmentation,’’ in Proc. IEEE/CVF Conf. Comput. Vis. Pattern
+      segmentation with High- and low-level consistency,’’ IEEE Trans. Pattern            Recognit., Jun. 2018, pp. 7268–7277.
+      Anal. Mach. Intell., vol. 43, no. 4, pp. 1369–1379, Apr. 2021.
+                                                                                    [175] X. Wang, S. You, X. Li, and H. Ma, ‘‘Weakly-supervised seman-
+[152] G. French, T. Aila, S. Laine, M. Mackiewicz, and G. Finlayson.
+                                                                                          tic segmentation by iteratively mining common object features,’’ in
+      (2019).        Semi-Supervised        Semantic     Segmentation       Needs
+                                                                                          Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit., Jun. 2018,
+      Strong, High-Dimensional Perturbations. [Online]. Available:
+                                                                                          pp. 1354–1362.
+      https://openreview.net/forum?id=B1eBoJStwr
+                                                                                    [176] Z. Huang, X. Wang, J. Wang, W. Liu, and J. Wang, ‘‘Weakly-supervised
+[153] Z. Feng, Q. Zhou, Q. Gu, X. Tan, G. Cheng, X. Lu, J. Shi, and L. Ma,
+                                                                                          semantic segmentation network with deep seeded region growing,’’
+      ‘‘DMT: Dynamic mutual training for semi-supervised learning,’’ 2020,
+                                                                                          in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit., Jun. 2018,
+      arXiv:2004.08514.
+                                                                                          pp. 7014–7023.
+[154] R. Mendel, L. A. De Souza, D. Rauber, J. P. Papa, and C. Palm, ‘‘Semi-
+      supervised segmentation based on error-correcting supervision,’’ in Proc.     [177] J. Ahn and S. Kwak, ‘‘Learning pixel-level semantic affinity with
+      Eur. Conf. Comput. Vis., 2020, pp. 141–157.                                         image-level supervision for weakly supervised semantic segmentation,’’
+                                                                                          in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit., Jun. 2018,
+[155] N. Souly, C. Spampinato, and M. Shah, ‘‘Semi supervised semantic
+                                                                                          pp. 4981–4990.
+      segmentation using generative adversarial network,’’ in Proc. IEEE Int.
+      Conf. Comput. Vis. (ICCV), Oct. 2017, pp. 5689–5697.                          [178] J. Ahn, S. Cho, and S. Kwak, ‘‘Weakly supervised learning
+[156] Y. Ouali, C. Hudelot, and M. Tami, ‘‘Semi-supervised semantic                       of instance segmentation with inter-pixel relations,’’ in Proc.
+      segmentation with cross-consistency training,’’ in Proc. IEEE/CVF Conf.             IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR), Jun. 2019,
+      Comput. Vis. Pattern Recognit. (CVPR), Jun. 2020, pp. 12671–12681.                  pp. 2204–2213.
+[157] Y. Zou, Z. Zhang, H. Zhang, C.-L. Li, X. Bian, J.-B. Huang, and T. Pfister,   [179] J. Lee, E. Kim, S. Lee, J. Lee, and S. Yoon, ‘‘FickleNet: Weakly and semi-
+      ‘‘PseudoSeg: Designing pseudo labels for semantic segmentation,’’ 2020,             supervised semantic image segmentation using stochastic inference,’’
+      arXiv:2010.09713.                                                                   in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR),
+[158] K. Weiss, T. Khoshgoftaar, and D. Wang, ‘‘A survey of transfer learning,’’          Jun. 2019, pp. 5262–5271.
+      J. Big Data, vol. 3, pp. 1–40, May 2016.                                      [180] Y. Wang, J. Zhang, M. Kan, S. Shan, and X. Chen, ‘‘Self-supervised
+[159] A. Krizhevsky, I. Sutskever, and G. Hinton, ‘‘Imagenet classification with          equivariant attention mechanism for weakly supervised semantic segmen-
+      deep convolutional neural networks,’’ Commun. ACM, vol. 60, pp. 84–90,              tation,’’ in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR),
+      May 2017.                                                                           Jun. 2020, pp. 12272–12281.
+[160] N. Srivastava, G. Hinton, A. Krizhevsky, I. Sutskever, and R. Salakhut-       [181] J. Fan, Z. Zhang, C. Song, and T. Tan, ‘‘Learning integral objects with
+      dinov, ‘‘Dropout: A simple way to prevent neural networks from                      intra-class discriminator for weakly-supervised semantic segmentation,’’
+      overfitting,’’ J. Mach. Learn. Res., vol. 15, pp. 1929–1958, May 2014.              in Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR),
+[161] D. Erhan, A. Courville, Y. Bengio, and P. Vincent, ‘‘Why does                       Jun. 2020, pp. 4282–4291.
+      unsupervised pre-training help deep learning?’’ in Proc. 13th Int. Conf.      [182] L. C. Chen, Y. Zhu, G. Papandreou, F. Schroff, and H. Adam,
+      Artif. Intell. Statist., 2010, pp. 201–208.                                         ‘‘Encoder–decoder with atrous separable convolution for semantic
+[162] W. Khan, K. Raj, T. Kumar, A. M. Roy, and B. Luo, ‘‘Introducing Urdu                image segmentation,’’ in Proc. Eur. Conf. Comput. Vis. (ECCV), 2018,
+      digits dataset with demonstration of an efficient and robust noisy decoder-         pp. 801–818.
+      based pseudo example generator,’’ Symmetry, vol. 14, no. 10, p. 1976,         [183] E. Bisong and E. Bisong, ‘‘Regularization for deep learning,’’ Building
+      Sep. 2022.                                                                          Mach. Learn. Deep Learn. Models Google Cloud Platform, vol. 2,
+[163] L. Shao, F. Zhu, and X. Li, ‘‘Transfer learning for visual categorization:          pp. 415–421, Jun. 2019.
+      A survey,’’ IEEE Trans. Neural Netw. Learn. Syst., vol. 26, no. 5,            [184] C. Bishop, ‘‘Training with noise is equivalent to Tikhonov regulariza-
+      pp. 1019–1034, May 2015.                                                            tion,’’ Neural Comput., vol. 7, pp. 108–116, May 1995.
+
+187570                                                                                                                                               VOLUME 12, 2024
+T. Kumar et al.: Image Data Augmentation Approaches: A Comprehensive Survey and Future Directions
+
+
+
+
+[185] C. Fefferman, S. Mitter, and H. Narayanan, ‘‘Testing the manifold                                        ALESSANDRA MILEO received the Ph.D. degree
+      hypothesis,’’ J. Amer. Math. Soc., vol. 29, no. 4, pp. 983–1049, Feb. 2016.                              in computer science from the University of Milan,
+[186] H. Narayanan and S. Mitter, ‘‘Sample complexity of testing the manifold                                  Italy. She is an Associate Professor with the
+      hypothesis,’’ in Proc. Adv. Neural Inf. Process. Syst., 2010, pp. 1–19.                                  School of Computing, Dublin City University; a
+[187] K. Lenc and A. Vedaldi, ‘‘Understanding image representations by                                         Principal Investigator with the INSIGHT Centre
+      measuring their equivariance and equivalence,’’ in Proc. IEEE Conf.                                      for Data Analytics; and a Funded Investigator with
+      Comput. Vis. Pattern Recognit. (CVPR), Jun. 2015, pp. 991–999.                                           the I-Form Centre for Advanced Manufacturing.
+[188] M. Jaderberg, K. Simonyan, and A. Zisserman, ‘‘Spatial transformer                                       She secured over one Million euros in national,
+      networks,’’ in Proc. Adv. Neural Inf. Process. Syst., 2015, pp. 1–26.                                    international, and industry-funded projects. She
+[189] F. Bayat and S. Wei, ‘‘Information bottleneck problem revisited,’’ in                                    has published more than 90 papers in the area of
+      Proc. 57th Annu. Allerton Conf. Commun., Control, Comput. (Allerton),         the Internet of Things, knowledge graphs, stream reasoning, neuro-symbolic
+      Sep. 2019, pp. 40–47.
+                                                                                    computing, and explainable AI.
+[190] R. Shwartz-Ziv and N. Tishby, ‘‘Opening the black box of deep neural
+      networks via information,’’ 2017, arXiv:1703.00810.
+
+
+
+
+                         TEERATH KUMAR received the bachelor’s degree
+                         (Hons.) in computer science from the National
+                         University of Computer and Emerging Science
+                         (NUCES), Islamabad, Pakistan, and the master’s
+                         degree in computer science and engineering from
+                         Kyung Hee University, South Korea. He is cur-
+                         rently pursuing the Ph.D. degree with Dublin City
+                         University, Ireland. His research interests include
+                         advanced data augmentation, deep learning for
+                         medical imaging, generative adversarial networks
+semi-supervised learning, and neuro-symbolic AI.
+
+
+                                                                                                              MALIKA BENDECHACHE received the Ph.D.
+                                                                                                              degree in computer science from University Col-
+                           ROB BRENNAN (Senior Member, IEEE) grad-                                            lege Dublin, Ireland. She is a Lecturer/Assist
+                           uated from Dublin City University and Queens                                       Professor with the School of Computer Science,
+                           University Belfast. He is a Lecturer/Assistant                                     University of Galway, Ireland; and a Funded Inves-
+                           Professor with the School of Computer Science,                                     tigator with the ADAPT Centre for AI–Driven
+                           University College Dublin, Ireland; and a Funded                                   Digital Content Technology. She designs novel big
+                           Investigator with the Science Foundation Ireland                                   data analytics and machine learning techniques to
+                           ADAPT Centre for AI–Driven Digital Content                                         enhance the capability and efficiency of complex
+                           Technology. In ADAPT, he leads the Value and                                       systems. She also leverages complex systems to
+                           Risk Challenge in the Transparent Digital Gover-         improve the effectiveness, privacy, and trustworthiness of analytics/machine
+                           nance Research Strand. His main research interests       learning techniques. Her research interests include big data analytics,
+include data protection, data value, data quality, semantics, data governance,      machine learning, AI governance and data governance, security, and privacy.
+and AI governance.
+
+
+
+
+VOLUME 12, 2024                                                                                                                                          187571
+
